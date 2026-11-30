@@ -380,3 +380,7 @@ requests the provider receives, and scans the files the run wrote for the key.
 ignores SIGTERM, and `tests/test_model_shim_input.py` puts a marker through
 each field of a request that a client controls and reads the shim's stderr and
 log for it. No test calls a real model.
+
+## License
+
+Apache License 2.0. See `LICENSE`.
