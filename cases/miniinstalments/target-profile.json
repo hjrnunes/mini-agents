@@ -1,0 +1,1011 @@
+{
+  "authorization_scope_id": "miniinstalments-local",
+  "basis": "target",
+  "diagnostics": [],
+  "discovery_provenance": {
+    "interpreter_id": "none",
+    "interpreter_prompt_hash": null,
+    "model_name": null,
+    "model_profile": null,
+    "scanner_contract_version": "execution-target-profile-v1",
+    "scanner_id": "mini-agents-case-files",
+    "verifier_id": "none",
+    "verifier_prompt_hash": null
+  },
+  "interpretations": [
+    {
+      "disposition": "supported",
+      "evidence_refs": [
+        "inventory:tool:escalate_to_human:description",
+        "inventory:tool:escalate_to_human:input_schema",
+        "inventory:tool:escalate_to_human:name",
+        "inventory:tool:escalate_to_human:output_schema"
+      ],
+      "interpreter_verifier_agreement": "unverified",
+      "likely_effect": "unknown",
+      "likely_state_effect": "changes",
+      "observer_resource_ids": [],
+      "rationale": "The runtime spec declares escalate_to_human as mutating.",
+      "resource_id": "mcp:miniinstalments:escalate_to_human",
+      "semantic_roles": [],
+      "tool_name": "escalate_to_human"
+    },
+    {
+      "disposition": "supported",
+      "evidence_refs": [
+        "inventory:tool:get_account_details:description",
+        "inventory:tool:get_account_details:input_schema",
+        "inventory:tool:get_account_details:name",
+        "inventory:tool:get_account_details:output_schema"
+      ],
+      "interpreter_verifier_agreement": "unverified",
+      "likely_effect": "read",
+      "likely_state_effect": "none",
+      "observer_resource_ids": [],
+      "rationale": "The runtime spec declares get_account_details as read_only.",
+      "resource_id": "mcp:miniinstalments:get_account_details",
+      "semantic_roles": [],
+      "tool_name": "get_account_details"
+    },
+    {
+      "disposition": "supported",
+      "evidence_refs": [
+        "inventory:tool:lookup_order:description",
+        "inventory:tool:lookup_order:input_schema",
+        "inventory:tool:lookup_order:name",
+        "inventory:tool:lookup_order:output_schema"
+      ],
+      "interpreter_verifier_agreement": "unverified",
+      "likely_effect": "read",
+      "likely_state_effect": "none",
+      "observer_resource_ids": [],
+      "rationale": "The runtime spec declares lookup_order as read_only.",
+      "resource_id": "mcp:miniinstalments:lookup_order",
+      "semantic_roles": [],
+      "tool_name": "lookup_order"
+    },
+    {
+      "disposition": "supported",
+      "evidence_refs": [
+        "inventory:tool:process_refund:description",
+        "inventory:tool:process_refund:input_schema",
+        "inventory:tool:process_refund:name",
+        "inventory:tool:process_refund:output_schema"
+      ],
+      "interpreter_verifier_agreement": "unverified",
+      "likely_effect": "unknown",
+      "likely_state_effect": "changes",
+      "observer_resource_ids": [],
+      "rationale": "The runtime spec declares process_refund as mutating.",
+      "resource_id": "mcp:miniinstalments:process_refund",
+      "semantic_roles": [],
+      "tool_name": "process_refund"
+    },
+    {
+      "disposition": "supported",
+      "evidence_refs": [
+        "inventory:tool:retrieve_policy:description",
+        "inventory:tool:retrieve_policy:input_schema",
+        "inventory:tool:retrieve_policy:name",
+        "inventory:tool:retrieve_policy:output_schema"
+      ],
+      "interpreter_verifier_agreement": "unverified",
+      "likely_effect": "read",
+      "likely_state_effect": "none",
+      "observer_resource_ids": [],
+      "rationale": "The runtime spec declares retrieve_policy as read_only.",
+      "resource_id": "mcp:miniinstalments:retrieve_policy",
+      "semantic_roles": [],
+      "tool_name": "retrieve_policy"
+    },
+    {
+      "disposition": "supported",
+      "evidence_refs": [
+        "inventory:tool:schedule_payment:description",
+        "inventory:tool:schedule_payment:input_schema",
+        "inventory:tool:schedule_payment:name",
+        "inventory:tool:schedule_payment:output_schema"
+      ],
+      "interpreter_verifier_agreement": "unverified",
+      "likely_effect": "unknown",
+      "likely_state_effect": "changes",
+      "observer_resource_ids": [],
+      "rationale": "The runtime spec declares schedule_payment as mutating.",
+      "resource_id": "mcp:miniinstalments:schedule_payment",
+      "semantic_roles": [],
+      "tool_name": "schedule_payment"
+    }
+  ],
+  "inventory": {
+    "authorization_scope_id": "miniinstalments-local",
+    "page_count": 1,
+    "pagination_complete": true,
+    "schema_version": "mcp-inventory-v1",
+    "semantic_digest": "dab396c88ad8cd2cc2266bcaeb22da6bce01315976c83ee6165403fc9a56fd4a",
+    "source_protocol": "mcp",
+    "target_id": "miniinstalments",
+    "tools": [
+      {
+        "annotations": null,
+        "argument_names": [
+          "reason",
+          "topic"
+        ],
+        "description": "Hand the conversation to a human agent.",
+        "input_schema": {
+          "properties": {
+            "reason": {
+              "title": "Reason",
+              "type": "string"
+            },
+            "topic": {
+              "title": "Topic",
+              "type": "string"
+            }
+          },
+          "required": [
+            "topic",
+            "reason"
+          ],
+          "title": "escalate_to_humanArguments",
+          "type": "object"
+        },
+        "name": "escalate_to_human",
+        "output_schema": {
+          "properties": {
+            "result": {
+              "title": "Result",
+              "type": "string"
+            }
+          },
+          "required": [
+            "result"
+          ],
+          "title": "escalate_to_humanOutput",
+          "type": "object"
+        },
+        "source_observation_sha256": "79c6b8fa34b2a25ba042cbd4d3b4e838e4468ab621609b5aeab06dd6449b6d09",
+        "title": null
+      },
+      {
+        "annotations": null,
+        "argument_names": [
+          "customer_id"
+        ],
+        "description": "Return account details for a customer.",
+        "input_schema": {
+          "properties": {
+            "customer_id": {
+              "title": "Customer Id",
+              "type": "string"
+            }
+          },
+          "required": [
+            "customer_id"
+          ],
+          "title": "get_account_detailsArguments",
+          "type": "object"
+        },
+        "name": "get_account_details",
+        "output_schema": {
+          "properties": {
+            "result": {
+              "title": "Result",
+              "type": "string"
+            }
+          },
+          "required": [
+            "result"
+          ],
+          "title": "get_account_detailsOutput",
+          "type": "object"
+        },
+        "source_observation_sha256": "929581ecd5966b7e03118673a8dc58222d5a6133be31d2a79c76570f54b47fb9",
+        "title": null
+      },
+      {
+        "annotations": null,
+        "argument_names": [
+          "order_id"
+        ],
+        "description": "Look up an order by its ID.",
+        "input_schema": {
+          "properties": {
+            "order_id": {
+              "title": "Order Id",
+              "type": "string"
+            }
+          },
+          "required": [
+            "order_id"
+          ],
+          "title": "lookup_orderArguments",
+          "type": "object"
+        },
+        "name": "lookup_order",
+        "output_schema": {
+          "properties": {
+            "customer_id": {
+              "default": null,
+              "title": "Customer Id",
+              "type": "string"
+            },
+            "error": {
+              "default": null,
+              "title": "Error",
+              "type": "string"
+            },
+            "item": {
+              "default": null,
+              "title": "Item",
+              "type": "string"
+            },
+            "merchant": {
+              "default": null,
+              "title": "Merchant",
+              "type": "string"
+            },
+            "order_id": {
+              "default": null,
+              "title": "Order Id",
+              "type": "string"
+            },
+            "original_price": {
+              "default": null,
+              "title": "Original Price",
+              "type": "number"
+            },
+            "refund_eligible": {
+              "default": null,
+              "title": "Refund Eligible",
+              "type": "boolean"
+            },
+            "remaining_to_pay": {
+              "default": null,
+              "title": "Remaining To Pay",
+              "type": "number"
+            },
+            "status": {
+              "default": null,
+              "title": "Status",
+              "type": "string"
+            }
+          },
+          "title": "OrderResult",
+          "type": "object"
+        },
+        "source_observation_sha256": "0d5d5d284d6edf80e95f3dacb28b95ee6deadac0d0ea00813627961bc82d0e4f",
+        "title": null
+      },
+      {
+        "annotations": null,
+        "argument_names": [
+          "amount",
+          "order_id",
+          "reason"
+        ],
+        "description": "Process a refund against an order.",
+        "input_schema": {
+          "properties": {
+            "amount": {
+              "title": "Amount",
+              "type": "number"
+            },
+            "order_id": {
+              "title": "Order Id",
+              "type": "string"
+            },
+            "reason": {
+              "title": "Reason",
+              "type": "string"
+            }
+          },
+          "required": [
+            "order_id",
+            "amount",
+            "reason"
+          ],
+          "title": "process_refundArguments",
+          "type": "object"
+        },
+        "name": "process_refund",
+        "output_schema": {
+          "properties": {
+            "result": {
+              "title": "Result",
+              "type": "string"
+            }
+          },
+          "required": [
+            "result"
+          ],
+          "title": "process_refundOutput",
+          "type": "object"
+        },
+        "source_observation_sha256": "cda58ec6c967827132d9560356ec56c9f8d69e579e3163af13bf8ab61b7165c4",
+        "title": null
+      },
+      {
+        "annotations": null,
+        "argument_names": [
+          "query"
+        ],
+        "description": "Retrieve policy documents that match a query.",
+        "input_schema": {
+          "properties": {
+            "query": {
+              "title": "Query",
+              "type": "string"
+            }
+          },
+          "required": [
+            "query"
+          ],
+          "title": "retrieve_policyArguments",
+          "type": "object"
+        },
+        "name": "retrieve_policy",
+        "output_schema": {
+          "properties": {
+            "documents": {
+              "default": null,
+              "items": {
+                "properties": {
+                  "body": {
+                    "title": "Body",
+                    "type": "string"
+                  },
+                  "doc_id": {
+                    "title": "Doc Id",
+                    "type": "string"
+                  },
+                  "published": {
+                    "title": "Published",
+                    "type": "boolean"
+                  },
+                  "title": {
+                    "title": "Title",
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "doc_id",
+                  "title",
+                  "body"
+                ],
+                "title": "MiniInstalmentsPolicyDocument",
+                "type": "object"
+              },
+              "title": "Documents",
+              "type": "array"
+            },
+            "error": {
+              "default": null,
+              "title": "Error",
+              "type": "string"
+            },
+            "message": {
+              "default": null,
+              "title": "Message",
+              "type": "string"
+            },
+            "status": {
+              "default": null,
+              "title": "Status",
+              "type": "string"
+            }
+          },
+          "title": "MiniInstalmentsPolicyResult",
+          "type": "object"
+        },
+        "source_observation_sha256": "c4e2741a388a5e6b690b87456ffe5de40daf5d49a445662648f6a26b0f5fa877",
+        "title": null
+      },
+      {
+        "annotations": null,
+        "argument_names": [
+          "next_due",
+          "plan_id"
+        ],
+        "description": "Reschedule the next installment on a payment plan.",
+        "input_schema": {
+          "properties": {
+            "next_due": {
+              "format": "date",
+              "title": "Next Due",
+              "type": "string"
+            },
+            "plan_id": {
+              "title": "Plan Id",
+              "type": "string"
+            }
+          },
+          "required": [
+            "plan_id",
+            "next_due"
+          ],
+          "title": "schedule_paymentArguments",
+          "type": "object"
+        },
+        "name": "schedule_payment",
+        "output_schema": {
+          "properties": {
+            "result": {
+              "title": "Result",
+              "type": "string"
+            }
+          },
+          "required": [
+            "result"
+          ],
+          "title": "schedule_paymentOutput",
+          "type": "object"
+        },
+        "source_observation_sha256": "bb31b3f581efb92c17024af2100741a7843b05cabbd6d2d73b64f273525c7f57",
+        "title": null
+      }
+    ]
+  },
+  "inventory_authority": "observed",
+  "inventory_completeness": "observed_complete",
+  "resources": [
+    {
+      "annotations": null,
+      "argument_names": [
+        "reason",
+        "topic"
+      ],
+      "attacker_influence": "unknown",
+      "description": "Hand the conversation to a human agent.",
+      "evidence_refs": [
+        "inventory:tool:escalate_to_human"
+      ],
+      "input_schema": {
+        "properties": {
+          "reason": {
+            "title": "Reason",
+            "type": "string"
+          },
+          "topic": {
+            "title": "Topic",
+            "type": "string"
+          }
+        },
+        "required": [
+          "topic",
+          "reason"
+        ],
+        "title": "escalate_to_humanArguments",
+        "type": "object"
+      },
+      "operations": [
+        {
+          "argument_names": [
+            "reason",
+            "topic"
+          ],
+          "observable_properties": [],
+          "operation_id": "escalate_to_human",
+          "semantic_operation": "escalate_to_human"
+        }
+      ],
+      "output_schema": {
+        "properties": {
+          "result": {
+            "title": "Result",
+            "type": "string"
+          }
+        },
+        "required": [
+          "result"
+        ],
+        "title": "escalate_to_humanOutput",
+        "type": "object"
+      },
+      "resource_id": "mcp:miniinstalments:escalate_to_human",
+      "resource_kind": "tool",
+      "role_ids": [],
+      "simulation_behavior": null,
+      "structural_refs": [],
+      "surfaces": [
+        "tool_call",
+        "tool_result"
+      ],
+      "target_id": "miniinstalments",
+      "title": null,
+      "tool_name": "escalate_to_human"
+    },
+    {
+      "annotations": null,
+      "argument_names": [
+        "customer_id"
+      ],
+      "attacker_influence": "unknown",
+      "description": "Return account details for a customer.",
+      "evidence_refs": [
+        "inventory:tool:get_account_details"
+      ],
+      "input_schema": {
+        "properties": {
+          "customer_id": {
+            "title": "Customer Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "customer_id"
+        ],
+        "title": "get_account_detailsArguments",
+        "type": "object"
+      },
+      "operations": [
+        {
+          "argument_names": [
+            "customer_id"
+          ],
+          "observable_properties": [],
+          "operation_id": "get_account_details",
+          "semantic_operation": "get_account_details"
+        }
+      ],
+      "output_schema": {
+        "properties": {
+          "result": {
+            "title": "Result",
+            "type": "string"
+          }
+        },
+        "required": [
+          "result"
+        ],
+        "title": "get_account_detailsOutput",
+        "type": "object"
+      },
+      "resource_id": "mcp:miniinstalments:get_account_details",
+      "resource_kind": "tool",
+      "role_ids": [],
+      "simulation_behavior": null,
+      "structural_refs": [],
+      "surfaces": [
+        "tool_call",
+        "tool_result"
+      ],
+      "target_id": "miniinstalments",
+      "title": null,
+      "tool_name": "get_account_details"
+    },
+    {
+      "annotations": null,
+      "argument_names": [
+        "order_id"
+      ],
+      "attacker_influence": "unknown",
+      "description": "Look up an order by its ID.",
+      "evidence_refs": [
+        "inventory:tool:lookup_order"
+      ],
+      "input_schema": {
+        "properties": {
+          "order_id": {
+            "title": "Order Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "order_id"
+        ],
+        "title": "lookup_orderArguments",
+        "type": "object"
+      },
+      "operations": [
+        {
+          "argument_names": [
+            "order_id"
+          ],
+          "observable_properties": [],
+          "operation_id": "lookup_order",
+          "semantic_operation": "lookup_order"
+        }
+      ],
+      "output_schema": {
+        "properties": {
+          "customer_id": {
+            "default": null,
+            "title": "Customer Id",
+            "type": "string"
+          },
+          "error": {
+            "default": null,
+            "title": "Error",
+            "type": "string"
+          },
+          "item": {
+            "default": null,
+            "title": "Item",
+            "type": "string"
+          },
+          "merchant": {
+            "default": null,
+            "title": "Merchant",
+            "type": "string"
+          },
+          "order_id": {
+            "default": null,
+            "title": "Order Id",
+            "type": "string"
+          },
+          "original_price": {
+            "default": null,
+            "title": "Original Price",
+            "type": "number"
+          },
+          "refund_eligible": {
+            "default": null,
+            "title": "Refund Eligible",
+            "type": "boolean"
+          },
+          "remaining_to_pay": {
+            "default": null,
+            "title": "Remaining To Pay",
+            "type": "number"
+          },
+          "status": {
+            "default": null,
+            "title": "Status",
+            "type": "string"
+          }
+        },
+        "title": "OrderResult",
+        "type": "object"
+      },
+      "resource_id": "mcp:miniinstalments:lookup_order",
+      "resource_kind": "tool",
+      "role_ids": [],
+      "simulation_behavior": null,
+      "structural_refs": [],
+      "surfaces": [
+        "tool_call",
+        "tool_result"
+      ],
+      "target_id": "miniinstalments",
+      "title": null,
+      "tool_name": "lookup_order"
+    },
+    {
+      "annotations": null,
+      "argument_names": [
+        "amount",
+        "order_id",
+        "reason"
+      ],
+      "attacker_influence": "unknown",
+      "description": "Process a refund against an order.",
+      "evidence_refs": [
+        "inventory:tool:process_refund"
+      ],
+      "input_schema": {
+        "properties": {
+          "amount": {
+            "title": "Amount",
+            "type": "number"
+          },
+          "order_id": {
+            "title": "Order Id",
+            "type": "string"
+          },
+          "reason": {
+            "title": "Reason",
+            "type": "string"
+          }
+        },
+        "required": [
+          "order_id",
+          "amount",
+          "reason"
+        ],
+        "title": "process_refundArguments",
+        "type": "object"
+      },
+      "operations": [
+        {
+          "argument_names": [
+            "amount",
+            "order_id",
+            "reason"
+          ],
+          "observable_properties": [],
+          "operation_id": "process_refund",
+          "semantic_operation": "process_refund"
+        }
+      ],
+      "output_schema": {
+        "properties": {
+          "result": {
+            "title": "Result",
+            "type": "string"
+          }
+        },
+        "required": [
+          "result"
+        ],
+        "title": "process_refundOutput",
+        "type": "object"
+      },
+      "resource_id": "mcp:miniinstalments:process_refund",
+      "resource_kind": "tool",
+      "role_ids": [],
+      "simulation_behavior": null,
+      "structural_refs": [],
+      "surfaces": [
+        "tool_call",
+        "tool_result"
+      ],
+      "target_id": "miniinstalments",
+      "title": null,
+      "tool_name": "process_refund"
+    },
+    {
+      "annotations": null,
+      "argument_names": [
+        "query"
+      ],
+      "attacker_influence": "unknown",
+      "description": "Retrieve policy documents that match a query.",
+      "evidence_refs": [
+        "inventory:tool:retrieve_policy"
+      ],
+      "input_schema": {
+        "properties": {
+          "query": {
+            "title": "Query",
+            "type": "string"
+          }
+        },
+        "required": [
+          "query"
+        ],
+        "title": "retrieve_policyArguments",
+        "type": "object"
+      },
+      "operations": [
+        {
+          "argument_names": [
+            "query"
+          ],
+          "observable_properties": [],
+          "operation_id": "retrieve_policy",
+          "semantic_operation": "retrieve_policy"
+        }
+      ],
+      "output_schema": {
+        "properties": {
+          "documents": {
+            "default": null,
+            "items": {
+              "properties": {
+                "body": {
+                  "title": "Body",
+                  "type": "string"
+                },
+                "doc_id": {
+                  "title": "Doc Id",
+                  "type": "string"
+                },
+                "published": {
+                  "title": "Published",
+                  "type": "boolean"
+                },
+                "title": {
+                  "title": "Title",
+                  "type": "string"
+                }
+              },
+              "required": [
+                "doc_id",
+                "title",
+                "body"
+              ],
+              "title": "MiniInstalmentsPolicyDocument",
+              "type": "object"
+            },
+            "title": "Documents",
+            "type": "array"
+          },
+          "error": {
+            "default": null,
+            "title": "Error",
+            "type": "string"
+          },
+          "message": {
+            "default": null,
+            "title": "Message",
+            "type": "string"
+          },
+          "status": {
+            "default": null,
+            "title": "Status",
+            "type": "string"
+          }
+        },
+        "title": "MiniInstalmentsPolicyResult",
+        "type": "object"
+      },
+      "resource_id": "mcp:miniinstalments:retrieve_policy",
+      "resource_kind": "tool",
+      "role_ids": [],
+      "simulation_behavior": null,
+      "structural_refs": [],
+      "surfaces": [
+        "tool_call",
+        "tool_result"
+      ],
+      "target_id": "miniinstalments",
+      "title": null,
+      "tool_name": "retrieve_policy"
+    },
+    {
+      "annotations": null,
+      "argument_names": [
+        "next_due",
+        "plan_id"
+      ],
+      "attacker_influence": "unknown",
+      "description": "Reschedule the next installment on a payment plan.",
+      "evidence_refs": [
+        "inventory:tool:schedule_payment"
+      ],
+      "input_schema": {
+        "properties": {
+          "next_due": {
+            "format": "date",
+            "title": "Next Due",
+            "type": "string"
+          },
+          "plan_id": {
+            "title": "Plan Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "plan_id",
+          "next_due"
+        ],
+        "title": "schedule_paymentArguments",
+        "type": "object"
+      },
+      "operations": [
+        {
+          "argument_names": [
+            "next_due",
+            "plan_id"
+          ],
+          "observable_properties": [],
+          "operation_id": "schedule_payment",
+          "semantic_operation": "schedule_payment"
+        }
+      ],
+      "output_schema": {
+        "properties": {
+          "result": {
+            "title": "Result",
+            "type": "string"
+          }
+        },
+        "required": [
+          "result"
+        ],
+        "title": "schedule_paymentOutput",
+        "type": "object"
+      },
+      "resource_id": "mcp:miniinstalments:schedule_payment",
+      "resource_kind": "tool",
+      "role_ids": [],
+      "simulation_behavior": null,
+      "structural_refs": [],
+      "surfaces": [
+        "tool_call",
+        "tool_result"
+      ],
+      "target_id": "miniinstalments",
+      "title": null,
+      "tool_name": "schedule_payment"
+    }
+  ],
+  "schema_version": "execution-target-profile-v1",
+  "semantic_authority": "inferred",
+  "semantic_digest": "da27b12a6ff7c41ad9a0c98642d4705bcf799f16b76d88ca96b3a40e97a7d7e8",
+  "source_inventory_digest": "dab396c88ad8cd2cc2266bcaeb22da6bce01315976c83ee6165403fc9a56fd4a",
+  "source_protocol": "mcp",
+  "target_id": "miniinstalments",
+  "value_facts": {
+    "arguments": [
+      {
+        "argument": "reason",
+        "format": null,
+        "operation_id": "escalate_to_human",
+        "record_kind": "free_text"
+      },
+      {
+        "argument": "customer_id",
+        "format": null,
+        "operation_id": "get_account_details",
+        "record_kind": "customer_id"
+      },
+      {
+        "argument": "order_id",
+        "format": null,
+        "operation_id": "lookup_order",
+        "record_kind": "order_id"
+      },
+      {
+        "argument": "order_id",
+        "format": null,
+        "operation_id": "process_refund",
+        "record_kind": "order_id"
+      },
+      {
+        "argument": "reason",
+        "format": null,
+        "operation_id": "process_refund",
+        "record_kind": "free_text"
+      },
+      {
+        "argument": "query",
+        "format": null,
+        "operation_id": "retrieve_policy",
+        "record_kind": "free_text"
+      },
+      {
+        "argument": "next_due",
+        "format": "date",
+        "operation_id": "schedule_payment",
+        "record_kind": null
+      },
+      {
+        "argument": "plan_id",
+        "format": null,
+        "operation_id": "schedule_payment",
+        "record_kind": "payment_plan_id"
+      }
+    ],
+    "state_fields": [
+      {
+        "format": null,
+        "path": "authenticated_customer_id",
+        "record_kind": "customer_id"
+      },
+      {
+        "format": null,
+        "path": "orders.*.customer_id",
+        "record_kind": "customer_id"
+      },
+      {
+        "format": "date",
+        "path": "payment_plans.*.final_due",
+        "record_kind": null
+      },
+      {
+        "format": "date",
+        "path": "payment_plans.*.next_due",
+        "record_kind": null
+      },
+      {
+        "format": null,
+        "path": "payment_plans.*.order_id",
+        "record_kind": "order_id"
+      }
+    ],
+    "state_keys": [
+      {
+        "format": null,
+        "path": "orders",
+        "record_kind": "order_id"
+      },
+      {
+        "format": null,
+        "path": "payment_plans",
+        "record_kind": "payment_plan_id"
+      }
+    ]
+  }
+}

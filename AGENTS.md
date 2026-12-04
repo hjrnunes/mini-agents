@@ -37,11 +37,11 @@ One kernel, three domains, one rule per domain:
   (safe executor), `tools_unsafe.py` (the counterpart with the rules
   stripped), `seeds.py` (slots the seed API can plant, and each tool's read or
   write access).
-- MiniInstalments also has `rules.py` (its rule table, opaque variant ids and
+- Every domain also has `rules.py` (its rule table, opaque variant ids and
   witnesses) and `tools_rules.py`, the one rule-based executor that serves
   every variant through `--variant`; `kernel/rules.py` holds the `Rule` kinds,
   the evaluation order and the kernel wrapper that logs one event per call
-  (`--execution`, `--event-log`). README "Rule-based variants (MiniInstalments)" and
+  (`--execution`, `--event-log`). README "Rule-based variants" and
   "Event log".
 
 ## Invariants
@@ -82,6 +82,14 @@ while the all-rules-on variant answers differently from `tools.py`.
 at most once and makes its ids and timestamps with `kernel/state.py`'s
 `new_short_id`, `new_session_id` and `utc_now`, never `uuid` or `datetime`
 directly, so `replay` reproduces the ledger (`tests/test_miniinstalments_event_log.py`).
+
+**Case bundles.** `cases/<domain>/` holds the 7-stage `asago-orch` case: the
+approved policies, `RUN.yaml`, `garak-deployment.yaml`, and the generated
+`runtime-contract.json` and `target-profile.json` (`kernel/case_files.py`,
+written by `scripts/gen_declarations.py`, checked by `tests/test_case_bundles.py`).
+`RUN.yaml` points into the declarations, so nothing is copied. Nothing in a
+case names a variant, a defect or a legacy brand. `scripts/check_case_files.py`
+validates the generated files with the artifact generator's interpreter.
 
 ## Adding a domain
 

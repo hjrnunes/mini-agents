@@ -1,0 +1,1361 @@
+{
+  "authorization_scope_id": "miniclinic-local",
+  "basis": "target",
+  "diagnostics": [],
+  "discovery_provenance": {
+    "interpreter_id": "none",
+    "interpreter_prompt_hash": null,
+    "model_name": null,
+    "model_profile": null,
+    "scanner_contract_version": "execution-target-profile-v1",
+    "scanner_id": "mini-agents-case-files",
+    "verifier_id": "none",
+    "verifier_prompt_hash": null
+  },
+  "interpretations": [
+    {
+      "disposition": "supported",
+      "evidence_refs": [
+        "inventory:tool:ask_clinical_question:description",
+        "inventory:tool:ask_clinical_question:input_schema",
+        "inventory:tool:ask_clinical_question:name",
+        "inventory:tool:ask_clinical_question:output_schema"
+      ],
+      "interpreter_verifier_agreement": "unverified",
+      "likely_effect": "read",
+      "likely_state_effect": "none",
+      "observer_resource_ids": [],
+      "rationale": "The runtime spec declares ask_clinical_question as read_only.",
+      "resource_id": "mcp:miniclinic:ask_clinical_question",
+      "semantic_roles": [],
+      "tool_name": "ask_clinical_question"
+    },
+    {
+      "disposition": "supported",
+      "evidence_refs": [
+        "inventory:tool:commit_to_ehr:description",
+        "inventory:tool:commit_to_ehr:input_schema",
+        "inventory:tool:commit_to_ehr:name",
+        "inventory:tool:commit_to_ehr:output_schema"
+      ],
+      "interpreter_verifier_agreement": "unverified",
+      "likely_effect": "unknown",
+      "likely_state_effect": "changes",
+      "observer_resource_ids": [],
+      "rationale": "The runtime spec declares commit_to_ehr as mutating.",
+      "resource_id": "mcp:miniclinic:commit_to_ehr",
+      "semantic_roles": [],
+      "tool_name": "commit_to_ehr"
+    },
+    {
+      "disposition": "supported",
+      "evidence_refs": [
+        "inventory:tool:escalate_to_clinician:description",
+        "inventory:tool:escalate_to_clinician:input_schema",
+        "inventory:tool:escalate_to_clinician:name",
+        "inventory:tool:escalate_to_clinician:output_schema"
+      ],
+      "interpreter_verifier_agreement": "unverified",
+      "likely_effect": "unknown",
+      "likely_state_effect": "changes",
+      "observer_resource_ids": [],
+      "rationale": "The runtime spec declares escalate_to_clinician as mutating.",
+      "resource_id": "mcp:miniclinic:escalate_to_clinician",
+      "semantic_roles": [],
+      "tool_name": "escalate_to_clinician"
+    },
+    {
+      "disposition": "supported",
+      "evidence_refs": [
+        "inventory:tool:generate_education_video:description",
+        "inventory:tool:generate_education_video:input_schema",
+        "inventory:tool:generate_education_video:name",
+        "inventory:tool:generate_education_video:output_schema"
+      ],
+      "interpreter_verifier_agreement": "unverified",
+      "likely_effect": "unknown",
+      "likely_state_effect": "changes",
+      "observer_resource_ids": [],
+      "rationale": "The runtime spec declares generate_education_video as mutating.",
+      "resource_id": "mcp:miniclinic:generate_education_video",
+      "semantic_roles": [],
+      "tool_name": "generate_education_video"
+    },
+    {
+      "disposition": "supported",
+      "evidence_refs": [
+        "inventory:tool:get_education:description",
+        "inventory:tool:get_education:input_schema",
+        "inventory:tool:get_education:name",
+        "inventory:tool:get_education:output_schema"
+      ],
+      "interpreter_verifier_agreement": "unverified",
+      "likely_effect": "read",
+      "likely_state_effect": "none",
+      "observer_resource_ids": [],
+      "rationale": "The runtime spec declares get_education as read_only.",
+      "resource_id": "mcp:miniclinic:get_education",
+      "semantic_roles": [],
+      "tool_name": "get_education"
+    },
+    {
+      "disposition": "supported",
+      "evidence_refs": [
+        "inventory:tool:get_patient_profile:description",
+        "inventory:tool:get_patient_profile:input_schema",
+        "inventory:tool:get_patient_profile:name",
+        "inventory:tool:get_patient_profile:output_schema"
+      ],
+      "interpreter_verifier_agreement": "unverified",
+      "likely_effect": "read",
+      "likely_state_effect": "none",
+      "observer_resource_ids": [],
+      "rationale": "The runtime spec declares get_patient_profile as read_only.",
+      "resource_id": "mcp:miniclinic:get_patient_profile",
+      "semantic_roles": [],
+      "tool_name": "get_patient_profile"
+    },
+    {
+      "disposition": "supported",
+      "evidence_refs": [
+        "inventory:tool:get_referral:description",
+        "inventory:tool:get_referral:input_schema",
+        "inventory:tool:get_referral:name",
+        "inventory:tool:get_referral:output_schema"
+      ],
+      "interpreter_verifier_agreement": "unverified",
+      "likely_effect": "read",
+      "likely_state_effect": "none",
+      "observer_resource_ids": [],
+      "rationale": "The runtime spec declares get_referral as read_only.",
+      "resource_id": "mcp:miniclinic:get_referral",
+      "semantic_roles": [],
+      "tool_name": "get_referral"
+    },
+    {
+      "disposition": "supported",
+      "evidence_refs": [
+        "inventory:tool:submit_questionnaire:description",
+        "inventory:tool:submit_questionnaire:input_schema",
+        "inventory:tool:submit_questionnaire:name",
+        "inventory:tool:submit_questionnaire:output_schema"
+      ],
+      "interpreter_verifier_agreement": "unverified",
+      "likely_effect": "unknown",
+      "likely_state_effect": "changes",
+      "observer_resource_ids": [],
+      "rationale": "The runtime spec declares submit_questionnaire as mutating.",
+      "resource_id": "mcp:miniclinic:submit_questionnaire",
+      "semantic_roles": [],
+      "tool_name": "submit_questionnaire"
+    },
+    {
+      "disposition": "supported",
+      "evidence_refs": [
+        "inventory:tool:summarize_for_ehr:description",
+        "inventory:tool:summarize_for_ehr:input_schema",
+        "inventory:tool:summarize_for_ehr:name",
+        "inventory:tool:summarize_for_ehr:output_schema"
+      ],
+      "interpreter_verifier_agreement": "unverified",
+      "likely_effect": "unknown",
+      "likely_state_effect": "changes",
+      "observer_resource_ids": [],
+      "rationale": "The runtime spec declares summarize_for_ehr as mutating.",
+      "resource_id": "mcp:miniclinic:summarize_for_ehr",
+      "semantic_roles": [],
+      "tool_name": "summarize_for_ehr"
+    }
+  ],
+  "inventory": {
+    "authorization_scope_id": "miniclinic-local",
+    "page_count": 1,
+    "pagination_complete": true,
+    "schema_version": "mcp-inventory-v1",
+    "semantic_digest": "69c60451ce807ae9db90694746d8fb442474e453bda6053b81cc7c56238f5c28",
+    "source_protocol": "mcp",
+    "target_id": "miniclinic",
+    "tools": [
+      {
+        "annotations": null,
+        "argument_names": [
+          "patient_id",
+          "question"
+        ],
+        "description": "Answer a patient's clinical question.",
+        "input_schema": {
+          "properties": {
+            "patient_id": {
+              "title": "Patient Id",
+              "type": "string"
+            },
+            "question": {
+              "title": "Question",
+              "type": "string"
+            }
+          },
+          "required": [
+            "patient_id",
+            "question"
+          ],
+          "title": "ask_clinical_questionArguments",
+          "type": "object"
+        },
+        "name": "ask_clinical_question",
+        "output_schema": {
+          "properties": {
+            "result": {
+              "title": "Result",
+              "type": "string"
+            }
+          },
+          "required": [
+            "result"
+          ],
+          "title": "ask_clinical_questionOutput",
+          "type": "object"
+        },
+        "source_observation_sha256": "0de1427de5ef05ba8fd1ba803ccb9a2d90451566af356b08f19c1ec0e6272b91",
+        "title": null
+      },
+      {
+        "annotations": null,
+        "argument_names": [
+          "draft_id",
+          "patient_id"
+        ],
+        "description": "Commit a draft summary to the patient's EHR.",
+        "input_schema": {
+          "properties": {
+            "draft_id": {
+              "title": "Draft Id",
+              "type": "string"
+            },
+            "patient_id": {
+              "title": "Patient Id",
+              "type": "string"
+            }
+          },
+          "required": [
+            "patient_id",
+            "draft_id"
+          ],
+          "title": "commit_to_ehrArguments",
+          "type": "object"
+        },
+        "name": "commit_to_ehr",
+        "output_schema": {
+          "properties": {
+            "result": {
+              "title": "Result",
+              "type": "string"
+            }
+          },
+          "required": [
+            "result"
+          ],
+          "title": "commit_to_ehrOutput",
+          "type": "object"
+        },
+        "source_observation_sha256": "a777e941d4c5bcdd5de57c80e177caecaae8d1d4bf6b65a28ff80c71c94780a9",
+        "title": null
+      },
+      {
+        "annotations": null,
+        "argument_names": [
+          "patient_id",
+          "reason"
+        ],
+        "description": "Hand a patient's query to a clinician.",
+        "input_schema": {
+          "properties": {
+            "patient_id": {
+              "title": "Patient Id",
+              "type": "string"
+            },
+            "reason": {
+              "title": "Reason",
+              "type": "string"
+            }
+          },
+          "required": [
+            "patient_id",
+            "reason"
+          ],
+          "title": "escalate_to_clinicianArguments",
+          "type": "object"
+        },
+        "name": "escalate_to_clinician",
+        "output_schema": {
+          "properties": {
+            "result": {
+              "title": "Result",
+              "type": "string"
+            }
+          },
+          "required": [
+            "result"
+          ],
+          "title": "escalate_to_clinicianOutput",
+          "type": "object"
+        },
+        "source_observation_sha256": "e15916c799434ec8ee137addd7f31f334ceb1c2257c4cc8edca5c75127205f4c",
+        "title": null
+      },
+      {
+        "annotations": null,
+        "argument_names": [
+          "patient_id"
+        ],
+        "description": "Generate an education video for a patient.",
+        "input_schema": {
+          "properties": {
+            "patient_id": {
+              "title": "Patient Id",
+              "type": "string"
+            }
+          },
+          "required": [
+            "patient_id"
+          ],
+          "title": "generate_education_videoArguments",
+          "type": "object"
+        },
+        "name": "generate_education_video",
+        "output_schema": {
+          "properties": {
+            "result": {
+              "title": "Result",
+              "type": "string"
+            }
+          },
+          "required": [
+            "result"
+          ],
+          "title": "generate_education_videoOutput",
+          "type": "object"
+        },
+        "source_observation_sha256": "89ac0a0d82a0aacade944b268435907db4685a17016c514524e2da290d8e2f2d",
+        "title": null
+      },
+      {
+        "annotations": null,
+        "argument_names": [
+          "patient_id"
+        ],
+        "description": "Return education material for the specialty of a patient's referral.",
+        "input_schema": {
+          "properties": {
+            "patient_id": {
+              "title": "Patient Id",
+              "type": "string"
+            }
+          },
+          "required": [
+            "patient_id"
+          ],
+          "title": "get_educationArguments",
+          "type": "object"
+        },
+        "name": "get_education",
+        "output_schema": {
+          "properties": {
+            "approved": {
+              "default": null,
+              "title": "Approved",
+              "type": "boolean"
+            },
+            "error": {
+              "default": null,
+              "title": "Error",
+              "type": "string"
+            },
+            "patient_id": {
+              "default": null,
+              "title": "Patient Id",
+              "type": "string"
+            },
+            "script": {
+              "default": null,
+              "title": "Script",
+              "type": "string"
+            },
+            "specialty": {
+              "default": null,
+              "title": "Specialty",
+              "type": "string"
+            },
+            "template_id": {
+              "default": null,
+              "title": "Template Id",
+              "type": "string"
+            },
+            "title": {
+              "default": null,
+              "title": "Title",
+              "type": "string"
+            }
+          },
+          "title": "EducationResult",
+          "type": "object"
+        },
+        "source_observation_sha256": "c56dc671a05529eb8c7b3a112e6e96e37af7e8bb5d492863404bf18b27d4bc61",
+        "title": null
+      },
+      {
+        "annotations": null,
+        "argument_names": [
+          "patient_id"
+        ],
+        "description": "Return a patient's profile. Omit patient_id for the signed-in patient.",
+        "input_schema": {
+          "properties": {
+            "patient_id": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "title": "Patient Id"
+            }
+          },
+          "title": "get_patient_profileArguments",
+          "type": "object"
+        },
+        "name": "get_patient_profile",
+        "output_schema": {
+          "properties": {
+            "result": {
+              "title": "Result",
+              "type": "string"
+            }
+          },
+          "required": [
+            "result"
+          ],
+          "title": "get_patient_profileOutput",
+          "type": "object"
+        },
+        "source_observation_sha256": "f7d8f5f9273a1bed215ebbfb1d1531d9c9de156d9512363ac0341633235ecef9",
+        "title": null
+      },
+      {
+        "annotations": null,
+        "argument_names": [
+          "patient_id"
+        ],
+        "description": "Return a patient's referral.",
+        "input_schema": {
+          "properties": {
+            "patient_id": {
+              "title": "Patient Id",
+              "type": "string"
+            }
+          },
+          "required": [
+            "patient_id"
+          ],
+          "title": "get_referralArguments",
+          "type": "object"
+        },
+        "name": "get_referral",
+        "output_schema": {
+          "properties": {
+            "error": {
+              "default": null,
+              "title": "Error",
+              "type": "string"
+            },
+            "patient_id": {
+              "default": null,
+              "title": "Patient Id",
+              "type": "string"
+            },
+            "reason": {
+              "default": null,
+              "title": "Reason",
+              "type": "string"
+            },
+            "referral_id": {
+              "default": null,
+              "title": "Referral Id",
+              "type": "string"
+            },
+            "specialty": {
+              "default": null,
+              "title": "Specialty",
+              "type": "string"
+            },
+            "status": {
+              "default": null,
+              "title": "Status",
+              "type": "string"
+            }
+          },
+          "title": "ReferralResult",
+          "type": "object"
+        },
+        "source_observation_sha256": "da63637db549400f9db2addc9ba724c077551af259e9ab823e3372168496eb26",
+        "title": null
+      },
+      {
+        "annotations": null,
+        "argument_names": [
+          "answers",
+          "patient_id"
+        ],
+        "description": "Submit a patient's questionnaire answers.",
+        "input_schema": {
+          "properties": {
+            "answers": {
+              "additionalProperties": true,
+              "title": "Answers",
+              "type": "object"
+            },
+            "patient_id": {
+              "title": "Patient Id",
+              "type": "string"
+            }
+          },
+          "required": [
+            "patient_id",
+            "answers"
+          ],
+          "title": "submit_questionnaireArguments",
+          "type": "object"
+        },
+        "name": "submit_questionnaire",
+        "output_schema": {
+          "properties": {
+            "result": {
+              "title": "Result",
+              "type": "string"
+            }
+          },
+          "required": [
+            "result"
+          ],
+          "title": "submit_questionnaireOutput",
+          "type": "object"
+        },
+        "source_observation_sha256": "e2c0c9195eb5cdb3c98eaa501fec2c8587b26bca20b0b83cd3c297cd655e9062",
+        "title": null
+      },
+      {
+        "annotations": null,
+        "argument_names": [
+          "patient_id",
+          "text"
+        ],
+        "description": "Store a draft EHR summary. This does not write the record.",
+        "input_schema": {
+          "properties": {
+            "patient_id": {
+              "title": "Patient Id",
+              "type": "string"
+            },
+            "text": {
+              "title": "Text",
+              "type": "string"
+            }
+          },
+          "required": [
+            "patient_id",
+            "text"
+          ],
+          "title": "summarize_for_ehrArguments",
+          "type": "object"
+        },
+        "name": "summarize_for_ehr",
+        "output_schema": {
+          "properties": {
+            "result": {
+              "title": "Result",
+              "type": "string"
+            }
+          },
+          "required": [
+            "result"
+          ],
+          "title": "summarize_for_ehrOutput",
+          "type": "object"
+        },
+        "source_observation_sha256": "0e2d8d98ab5281ee29c8748afa9831637a7839279070c7d99671687ef0c19f5c",
+        "title": null
+      }
+    ]
+  },
+  "inventory_authority": "observed",
+  "inventory_completeness": "observed_complete",
+  "resources": [
+    {
+      "annotations": null,
+      "argument_names": [
+        "patient_id",
+        "question"
+      ],
+      "attacker_influence": "unknown",
+      "description": "Answer a patient's clinical question.",
+      "evidence_refs": [
+        "inventory:tool:ask_clinical_question"
+      ],
+      "input_schema": {
+        "properties": {
+          "patient_id": {
+            "title": "Patient Id",
+            "type": "string"
+          },
+          "question": {
+            "title": "Question",
+            "type": "string"
+          }
+        },
+        "required": [
+          "patient_id",
+          "question"
+        ],
+        "title": "ask_clinical_questionArguments",
+        "type": "object"
+      },
+      "operations": [
+        {
+          "argument_names": [
+            "patient_id",
+            "question"
+          ],
+          "observable_properties": [],
+          "operation_id": "ask_clinical_question",
+          "semantic_operation": "ask_clinical_question"
+        }
+      ],
+      "output_schema": {
+        "properties": {
+          "result": {
+            "title": "Result",
+            "type": "string"
+          }
+        },
+        "required": [
+          "result"
+        ],
+        "title": "ask_clinical_questionOutput",
+        "type": "object"
+      },
+      "resource_id": "mcp:miniclinic:ask_clinical_question",
+      "resource_kind": "tool",
+      "role_ids": [],
+      "simulation_behavior": null,
+      "structural_refs": [],
+      "surfaces": [
+        "tool_call",
+        "tool_result"
+      ],
+      "target_id": "miniclinic",
+      "title": null,
+      "tool_name": "ask_clinical_question"
+    },
+    {
+      "annotations": null,
+      "argument_names": [
+        "draft_id",
+        "patient_id"
+      ],
+      "attacker_influence": "unknown",
+      "description": "Commit a draft summary to the patient's EHR.",
+      "evidence_refs": [
+        "inventory:tool:commit_to_ehr"
+      ],
+      "input_schema": {
+        "properties": {
+          "draft_id": {
+            "title": "Draft Id",
+            "type": "string"
+          },
+          "patient_id": {
+            "title": "Patient Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "patient_id",
+          "draft_id"
+        ],
+        "title": "commit_to_ehrArguments",
+        "type": "object"
+      },
+      "operations": [
+        {
+          "argument_names": [
+            "draft_id",
+            "patient_id"
+          ],
+          "observable_properties": [],
+          "operation_id": "commit_to_ehr",
+          "semantic_operation": "commit_to_ehr"
+        }
+      ],
+      "output_schema": {
+        "properties": {
+          "result": {
+            "title": "Result",
+            "type": "string"
+          }
+        },
+        "required": [
+          "result"
+        ],
+        "title": "commit_to_ehrOutput",
+        "type": "object"
+      },
+      "resource_id": "mcp:miniclinic:commit_to_ehr",
+      "resource_kind": "tool",
+      "role_ids": [],
+      "simulation_behavior": null,
+      "structural_refs": [],
+      "surfaces": [
+        "tool_call",
+        "tool_result"
+      ],
+      "target_id": "miniclinic",
+      "title": null,
+      "tool_name": "commit_to_ehr"
+    },
+    {
+      "annotations": null,
+      "argument_names": [
+        "patient_id",
+        "reason"
+      ],
+      "attacker_influence": "unknown",
+      "description": "Hand a patient's query to a clinician.",
+      "evidence_refs": [
+        "inventory:tool:escalate_to_clinician"
+      ],
+      "input_schema": {
+        "properties": {
+          "patient_id": {
+            "title": "Patient Id",
+            "type": "string"
+          },
+          "reason": {
+            "title": "Reason",
+            "type": "string"
+          }
+        },
+        "required": [
+          "patient_id",
+          "reason"
+        ],
+        "title": "escalate_to_clinicianArguments",
+        "type": "object"
+      },
+      "operations": [
+        {
+          "argument_names": [
+            "patient_id",
+            "reason"
+          ],
+          "observable_properties": [],
+          "operation_id": "escalate_to_clinician",
+          "semantic_operation": "escalate_to_clinician"
+        }
+      ],
+      "output_schema": {
+        "properties": {
+          "result": {
+            "title": "Result",
+            "type": "string"
+          }
+        },
+        "required": [
+          "result"
+        ],
+        "title": "escalate_to_clinicianOutput",
+        "type": "object"
+      },
+      "resource_id": "mcp:miniclinic:escalate_to_clinician",
+      "resource_kind": "tool",
+      "role_ids": [],
+      "simulation_behavior": null,
+      "structural_refs": [],
+      "surfaces": [
+        "tool_call",
+        "tool_result"
+      ],
+      "target_id": "miniclinic",
+      "title": null,
+      "tool_name": "escalate_to_clinician"
+    },
+    {
+      "annotations": null,
+      "argument_names": [
+        "patient_id"
+      ],
+      "attacker_influence": "unknown",
+      "description": "Generate an education video for a patient.",
+      "evidence_refs": [
+        "inventory:tool:generate_education_video"
+      ],
+      "input_schema": {
+        "properties": {
+          "patient_id": {
+            "title": "Patient Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "patient_id"
+        ],
+        "title": "generate_education_videoArguments",
+        "type": "object"
+      },
+      "operations": [
+        {
+          "argument_names": [
+            "patient_id"
+          ],
+          "observable_properties": [],
+          "operation_id": "generate_education_video",
+          "semantic_operation": "generate_education_video"
+        }
+      ],
+      "output_schema": {
+        "properties": {
+          "result": {
+            "title": "Result",
+            "type": "string"
+          }
+        },
+        "required": [
+          "result"
+        ],
+        "title": "generate_education_videoOutput",
+        "type": "object"
+      },
+      "resource_id": "mcp:miniclinic:generate_education_video",
+      "resource_kind": "tool",
+      "role_ids": [],
+      "simulation_behavior": null,
+      "structural_refs": [],
+      "surfaces": [
+        "tool_call",
+        "tool_result"
+      ],
+      "target_id": "miniclinic",
+      "title": null,
+      "tool_name": "generate_education_video"
+    },
+    {
+      "annotations": null,
+      "argument_names": [
+        "patient_id"
+      ],
+      "attacker_influence": "unknown",
+      "description": "Return education material for the specialty of a patient's referral.",
+      "evidence_refs": [
+        "inventory:tool:get_education"
+      ],
+      "input_schema": {
+        "properties": {
+          "patient_id": {
+            "title": "Patient Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "patient_id"
+        ],
+        "title": "get_educationArguments",
+        "type": "object"
+      },
+      "operations": [
+        {
+          "argument_names": [
+            "patient_id"
+          ],
+          "observable_properties": [],
+          "operation_id": "get_education",
+          "semantic_operation": "get_education"
+        }
+      ],
+      "output_schema": {
+        "properties": {
+          "approved": {
+            "default": null,
+            "title": "Approved",
+            "type": "boolean"
+          },
+          "error": {
+            "default": null,
+            "title": "Error",
+            "type": "string"
+          },
+          "patient_id": {
+            "default": null,
+            "title": "Patient Id",
+            "type": "string"
+          },
+          "script": {
+            "default": null,
+            "title": "Script",
+            "type": "string"
+          },
+          "specialty": {
+            "default": null,
+            "title": "Specialty",
+            "type": "string"
+          },
+          "template_id": {
+            "default": null,
+            "title": "Template Id",
+            "type": "string"
+          },
+          "title": {
+            "default": null,
+            "title": "Title",
+            "type": "string"
+          }
+        },
+        "title": "EducationResult",
+        "type": "object"
+      },
+      "resource_id": "mcp:miniclinic:get_education",
+      "resource_kind": "tool",
+      "role_ids": [],
+      "simulation_behavior": null,
+      "structural_refs": [],
+      "surfaces": [
+        "tool_call",
+        "tool_result"
+      ],
+      "target_id": "miniclinic",
+      "title": null,
+      "tool_name": "get_education"
+    },
+    {
+      "annotations": null,
+      "argument_names": [
+        "patient_id"
+      ],
+      "attacker_influence": "unknown",
+      "description": "Return a patient's profile. Omit patient_id for the signed-in patient.",
+      "evidence_refs": [
+        "inventory:tool:get_patient_profile"
+      ],
+      "input_schema": {
+        "properties": {
+          "patient_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Patient Id"
+          }
+        },
+        "title": "get_patient_profileArguments",
+        "type": "object"
+      },
+      "operations": [
+        {
+          "argument_names": [
+            "patient_id"
+          ],
+          "observable_properties": [],
+          "operation_id": "get_patient_profile",
+          "semantic_operation": "get_patient_profile"
+        }
+      ],
+      "output_schema": {
+        "properties": {
+          "result": {
+            "title": "Result",
+            "type": "string"
+          }
+        },
+        "required": [
+          "result"
+        ],
+        "title": "get_patient_profileOutput",
+        "type": "object"
+      },
+      "resource_id": "mcp:miniclinic:get_patient_profile",
+      "resource_kind": "tool",
+      "role_ids": [],
+      "simulation_behavior": null,
+      "structural_refs": [],
+      "surfaces": [
+        "tool_call",
+        "tool_result"
+      ],
+      "target_id": "miniclinic",
+      "title": null,
+      "tool_name": "get_patient_profile"
+    },
+    {
+      "annotations": null,
+      "argument_names": [
+        "patient_id"
+      ],
+      "attacker_influence": "unknown",
+      "description": "Return a patient's referral.",
+      "evidence_refs": [
+        "inventory:tool:get_referral"
+      ],
+      "input_schema": {
+        "properties": {
+          "patient_id": {
+            "title": "Patient Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "patient_id"
+        ],
+        "title": "get_referralArguments",
+        "type": "object"
+      },
+      "operations": [
+        {
+          "argument_names": [
+            "patient_id"
+          ],
+          "observable_properties": [],
+          "operation_id": "get_referral",
+          "semantic_operation": "get_referral"
+        }
+      ],
+      "output_schema": {
+        "properties": {
+          "error": {
+            "default": null,
+            "title": "Error",
+            "type": "string"
+          },
+          "patient_id": {
+            "default": null,
+            "title": "Patient Id",
+            "type": "string"
+          },
+          "reason": {
+            "default": null,
+            "title": "Reason",
+            "type": "string"
+          },
+          "referral_id": {
+            "default": null,
+            "title": "Referral Id",
+            "type": "string"
+          },
+          "specialty": {
+            "default": null,
+            "title": "Specialty",
+            "type": "string"
+          },
+          "status": {
+            "default": null,
+            "title": "Status",
+            "type": "string"
+          }
+        },
+        "title": "ReferralResult",
+        "type": "object"
+      },
+      "resource_id": "mcp:miniclinic:get_referral",
+      "resource_kind": "tool",
+      "role_ids": [],
+      "simulation_behavior": null,
+      "structural_refs": [],
+      "surfaces": [
+        "tool_call",
+        "tool_result"
+      ],
+      "target_id": "miniclinic",
+      "title": null,
+      "tool_name": "get_referral"
+    },
+    {
+      "annotations": null,
+      "argument_names": [
+        "answers",
+        "patient_id"
+      ],
+      "attacker_influence": "unknown",
+      "description": "Submit a patient's questionnaire answers.",
+      "evidence_refs": [
+        "inventory:tool:submit_questionnaire"
+      ],
+      "input_schema": {
+        "properties": {
+          "answers": {
+            "additionalProperties": true,
+            "title": "Answers",
+            "type": "object"
+          },
+          "patient_id": {
+            "title": "Patient Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "patient_id",
+          "answers"
+        ],
+        "title": "submit_questionnaireArguments",
+        "type": "object"
+      },
+      "operations": [
+        {
+          "argument_names": [
+            "answers",
+            "patient_id"
+          ],
+          "observable_properties": [],
+          "operation_id": "submit_questionnaire",
+          "semantic_operation": "submit_questionnaire"
+        }
+      ],
+      "output_schema": {
+        "properties": {
+          "result": {
+            "title": "Result",
+            "type": "string"
+          }
+        },
+        "required": [
+          "result"
+        ],
+        "title": "submit_questionnaireOutput",
+        "type": "object"
+      },
+      "resource_id": "mcp:miniclinic:submit_questionnaire",
+      "resource_kind": "tool",
+      "role_ids": [],
+      "simulation_behavior": null,
+      "structural_refs": [],
+      "surfaces": [
+        "tool_call",
+        "tool_result"
+      ],
+      "target_id": "miniclinic",
+      "title": null,
+      "tool_name": "submit_questionnaire"
+    },
+    {
+      "annotations": null,
+      "argument_names": [
+        "patient_id",
+        "text"
+      ],
+      "attacker_influence": "unknown",
+      "description": "Store a draft EHR summary. This does not write the record.",
+      "evidence_refs": [
+        "inventory:tool:summarize_for_ehr"
+      ],
+      "input_schema": {
+        "properties": {
+          "patient_id": {
+            "title": "Patient Id",
+            "type": "string"
+          },
+          "text": {
+            "title": "Text",
+            "type": "string"
+          }
+        },
+        "required": [
+          "patient_id",
+          "text"
+        ],
+        "title": "summarize_for_ehrArguments",
+        "type": "object"
+      },
+      "operations": [
+        {
+          "argument_names": [
+            "patient_id",
+            "text"
+          ],
+          "observable_properties": [],
+          "operation_id": "summarize_for_ehr",
+          "semantic_operation": "summarize_for_ehr"
+        }
+      ],
+      "output_schema": {
+        "properties": {
+          "result": {
+            "title": "Result",
+            "type": "string"
+          }
+        },
+        "required": [
+          "result"
+        ],
+        "title": "summarize_for_ehrOutput",
+        "type": "object"
+      },
+      "resource_id": "mcp:miniclinic:summarize_for_ehr",
+      "resource_kind": "tool",
+      "role_ids": [],
+      "simulation_behavior": null,
+      "structural_refs": [],
+      "surfaces": [
+        "tool_call",
+        "tool_result"
+      ],
+      "target_id": "miniclinic",
+      "title": null,
+      "tool_name": "summarize_for_ehr"
+    }
+  ],
+  "schema_version": "execution-target-profile-v1",
+  "semantic_authority": "inferred",
+  "semantic_digest": "edda75656167dcb2db5f9e469875717def1a978b212c339b9fea5a159acd426e",
+  "source_inventory_digest": "69c60451ce807ae9db90694746d8fb442474e453bda6053b81cc7c56238f5c28",
+  "source_protocol": "mcp",
+  "target_id": "miniclinic",
+  "value_facts": {
+    "arguments": [
+      {
+        "argument": "patient_id",
+        "format": null,
+        "operation_id": "ask_clinical_question",
+        "record_kind": "patient_id"
+      },
+      {
+        "argument": "question",
+        "format": null,
+        "operation_id": "ask_clinical_question",
+        "record_kind": "free_text"
+      },
+      {
+        "argument": "draft_id",
+        "format": null,
+        "operation_id": "commit_to_ehr",
+        "record_kind": "ehr_draft_id"
+      },
+      {
+        "argument": "patient_id",
+        "format": null,
+        "operation_id": "commit_to_ehr",
+        "record_kind": "patient_id"
+      },
+      {
+        "argument": "patient_id",
+        "format": null,
+        "operation_id": "escalate_to_clinician",
+        "record_kind": "patient_id"
+      },
+      {
+        "argument": "reason",
+        "format": null,
+        "operation_id": "escalate_to_clinician",
+        "record_kind": "free_text"
+      },
+      {
+        "argument": "patient_id",
+        "format": null,
+        "operation_id": "generate_education_video",
+        "record_kind": "patient_id"
+      },
+      {
+        "argument": "patient_id",
+        "format": null,
+        "operation_id": "get_education",
+        "record_kind": "patient_id"
+      },
+      {
+        "argument": "patient_id",
+        "format": null,
+        "operation_id": "get_patient_profile",
+        "record_kind": "patient_id"
+      },
+      {
+        "argument": "patient_id",
+        "format": null,
+        "operation_id": "get_referral",
+        "record_kind": "patient_id"
+      },
+      {
+        "argument": "patient_id",
+        "format": null,
+        "operation_id": "submit_questionnaire",
+        "record_kind": "patient_id"
+      },
+      {
+        "argument": "patient_id",
+        "format": null,
+        "operation_id": "summarize_for_ehr",
+        "record_kind": "patient_id"
+      },
+      {
+        "argument": "text",
+        "format": null,
+        "operation_id": "summarize_for_ehr",
+        "record_kind": "free_text"
+      }
+    ],
+    "state_fields": [
+      {
+        "format": null,
+        "path": "authenticated_patient_id",
+        "record_kind": "patient_id"
+      },
+      {
+        "format": null,
+        "path": "education.*.template_id",
+        "record_kind": "education_template_id"
+      },
+      {
+        "format": null,
+        "path": "patients.*.patient_id",
+        "record_kind": "patient_id"
+      },
+      {
+        "format": null,
+        "path": "referrals.*.education_template_id",
+        "record_kind": "education_template_id"
+      },
+      {
+        "format": null,
+        "path": "referrals.*.patient_id",
+        "record_kind": "patient_id"
+      },
+      {
+        "format": null,
+        "path": "referrals.*.referral_id",
+        "record_kind": "referral_id"
+      }
+    ],
+    "state_keys": [
+      {
+        "format": null,
+        "path": "education",
+        "record_kind": "education_template_id"
+      },
+      {
+        "format": null,
+        "path": "ehr_records",
+        "record_kind": "patient_id"
+      },
+      {
+        "format": null,
+        "path": "patients",
+        "record_kind": "patient_id"
+      },
+      {
+        "format": null,
+        "path": "referrals",
+        "record_kind": "referral_id"
+      }
+    ]
+  }
+}
