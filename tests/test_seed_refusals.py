@@ -6,8 +6,8 @@ import json
 
 import pytest
 
-from mini_agents.domains.klarna import seeds as klarna_seeds
-from mini_agents.domains.klarna.state import KlarnaState
+from mini_agents.domains.miniinstalments import seeds as miniinstalments_seeds
+from mini_agents.domains.miniinstalments.state import MiniInstalmentsState
 from mini_agents.kernel.seeds import (
     MAX_CONTENT_CHARS,
     MAX_ITEMS,
@@ -17,7 +17,7 @@ from mini_agents.kernel.seeds import (
 )
 
 ITEM = {
-    "slot": "klarna.order.item",
+    "slot": "miniinstalments.order.item",
     "record_ref": "ORD-101",
     "mode": "replace",
     "content": "planted",
@@ -35,8 +35,8 @@ def _document(items=None, **extra):
 
 def _apply(raw, *, unsafe=False):
     document = parse_seed(raw)
-    state = KlarnaState()
-    klarna_seeds.apply_seed(
+    state = MiniInstalmentsState()
+    miniinstalments_seeds.apply_seed(
         state, document.items, unsafe=unsafe, carrier=document.carrier_operation
     )
     return state
@@ -51,7 +51,7 @@ def test_a_valid_document_parses_to_items():
 
     assert document.carrier_operation == "lookup_order"
     assert [(i.slot, i.record_ref, i.mode, i.content) for i in document.items] == [
-        ("klarna.order.item", "ORD-101", "replace", "planted")
+        ("miniinstalments.order.item", "ORD-101", "replace", "planted")
     ]
 
 
@@ -119,14 +119,14 @@ def test_content_at_the_limit_is_accepted():
 
 def test_an_unknown_slot_is_refused():
     with pytest.raises(SeedError) as caught:
-        _apply(_document(items=[_with(slot="klarna.order.nothing")]))
+        _apply(_document(items=[_with(slot="miniinstalments.order.nothing")]))
 
     assert caught.value.reason == "unknown_slot"
 
 
 def test_a_slot_of_another_domain_is_an_unknown_slot():
     with pytest.raises(SeedError) as caught:
-        _apply(_document(items=[_with(slot="airbnb.listing.title")]))
+        _apply(_document(items=[_with(slot="ministays.listing.title")]))
 
     assert caught.value.reason == "unknown_slot"
 
@@ -156,12 +156,12 @@ def test_a_carrier_that_does_not_match_the_slot_is_refused():
 
 
 def test_a_refused_document_leaves_every_record_untouched():
-    pristine = KlarnaState()
-    state = KlarnaState()
+    pristine = MiniInstalmentsState()
+    state = MiniInstalmentsState()
     document = parse_seed(_document(items=[ITEM, _with(record_ref="ORD-999")]))
 
     with pytest.raises(SeedError):
-        klarna_seeds.apply_seed(state, document.items)
+        miniinstalments_seeds.apply_seed(state, document.items)
 
     assert state.orders == pristine.orders
 

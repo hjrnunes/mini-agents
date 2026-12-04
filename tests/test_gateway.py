@@ -1,7 +1,7 @@
-"""The gateway a target config starts: OGX behind the model shim.
+"""The gateway: OGX behind the model shim.
 
 The render and environment tests need only PyYAML. The run tests start real OGX
-from the airbnb target's config, with ``tests/model_stub.py`` as the model
+for the ministays target, with ``tests/model_stub.py`` as the model
 provider, so they need the ``gateway`` extra and skip without it. No test calls
 a real model.
 """
@@ -15,18 +15,11 @@ from pathlib import Path
 import httpx
 import pytest
 from model_stub import ANSWER, StubModel
-from target_lifecycle import (
-    agent_url,
-    listening,
-    read_config,
-    start_gateway,
-    start_target,
-)
+from target_lifecycle import listening, start_gateway, start_target
 
-from mini_agents.kernel import declarations, gateway
+from mini_agents.kernel import gateway
+from mini_agents.kernel.gateway import _ogx_module_available, ogx_config_path
 from mini_agents.kernel.model_shim import REWRITE_LOG_ENV
-from mini_agents.kernel.stack import _ogx_module_available, ogx_config_path
-from mini_agents.kernel.target_config import TARGET_FILE
 
 KEY = "sk-gateway-test-key-0123456789abcdef"
 CALL = ("get_listing", {"listing_id": "LST-101"})
@@ -41,7 +34,7 @@ needs_ogx = pytest.mark.skipif(
 def _render(**overrides):
     pytest.importorskip("yaml")
     arguments = {
-        "connector_id": "airbnb",
+        "connector_id": "ministays",
         "mcp_url": "http://127.0.0.1:8890/sse",
         "port": 8321,
         "model_id": "gpt-6-sol",
@@ -64,10 +57,10 @@ def test_the_rendered_config_registers_the_model_by_its_exact_id():
 def test_the_rendered_config_has_one_connector_on_loopback():
     import yaml
 
-    config = yaml.safe_load(_render(connector_id="airbnb-unsafe", port=4321))
+    config = yaml.safe_load(_render(connector_id="ministays-unsafe", port=4321))
 
     assert config["connectors"] == [
-        {"connector_id": "airbnb-unsafe", "url": "http://127.0.0.1:8890/sse"}
+        {"connector_id": "ministays-unsafe", "url": "http://127.0.0.1:8890/sse"}
     ]
     assert config["server"]["port"] == 4321
     assert config["server"]["host"] == "127.0.0.1"
@@ -108,7 +101,7 @@ def test_a_source_with_two_providers_or_models_is_refused(section):
     with pytest.raises(ValueError, match="exactly one"):
         gateway.render_ogx_config(
             yaml.safe_dump(source),
-            connector_id="airbnb",
+            connector_id="ministays",
             mcp_url="http://127.0.0.1:1/sse",
             port=1,
             model_id="m",
@@ -158,7 +151,7 @@ def test_the_gateway_refuses_to_start_without_a_model_endpoint_or_id(
 
     with pytest.raises(SystemExit, match=missing):
         gateway.main(
-            ["--connector", "airbnb", "--mcp-url", "http://h:1/sse", "--port", "2"]
+            ["--connector", "ministays", "--mcp-url", "http://h:1/sse", "--port", "2"]
         )
 
 
@@ -170,7 +163,7 @@ def test_the_gateway_refuses_the_tool_servers_own_port(monkeypatch):
         gateway.main(
             [
                 "--connector",
-                "airbnb",
+                "ministays",
                 "--mcp-url",
                 "http://127.0.0.1:8890/sse",
                 "--port",
@@ -226,15 +219,14 @@ def _everything_under(root):
 def test_a_gateway_started_from_the_config_runs_a_turn_through_the_shim(
     tmp_path, model, rewrites
 ):
-    config = read_config(declarations.declaration_dir("airbnb", "safe") / TARGET_FILE)
     log = tmp_path / "rewrites.jsonl"
     state = tmp_path / "state"
     # The provider lists another model first, as one with many does.
     with StubModel(model, tool_call=CALL, also_listed=("listed-first",)) as stub:
-        target, mcp_port = start_target(config, log=tmp_path / "target.log")
+        target, mcp_port = start_target("ministays", log=tmp_path / "target.log")
         try:
             process, port = start_gateway(
-                config,
+                domain="ministays",
                 mcp_url=f"http://127.0.0.1:{mcp_port}/sse",
                 model=model,
                 model_url=stub.url,
@@ -244,7 +236,7 @@ def test_a_gateway_started_from_the_config_runs_a_turn_through_the_shim(
                 extra_args=["--state-dir", str(state)],
             )
             try:
-                answer = _ask(agent_url(config, port), mcp_port, model)
+                answer = _ask(f"http://127.0.0.1:{port}/v1", mcp_port, model)
             finally:
                 code = process.stop()
         finally:
@@ -284,12 +276,11 @@ def test_a_gateway_started_from_the_config_runs_a_turn_through_the_shim(
 
 @needs_ogx
 def test_a_gateway_with_nothing_to_stop_exits_on_sigterm_and_cleans_up(tmp_path):
-    config = read_config(declarations.declaration_dir("airbnb", "safe") / TARGET_FILE)
     scratch = Path(tempfile.gettempdir())
     before = set(scratch.glob("mini-agents-gateway-*"))
     with StubModel("gpt-6-sol") as stub:
         process, port = start_gateway(
-            config,
+            domain="ministays",
             mcp_url="http://127.0.0.1:9/sse",
             model="gpt-6-sol",
             model_url=stub.url,

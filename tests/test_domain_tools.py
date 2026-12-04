@@ -24,16 +24,16 @@ DOMAINS = mcp_server.DOMAINS
 # shell, touches a file or fetches a URL. Add a tool here only after checking
 # that its executor (tools.py and tools_unsafe.py) works on the ledger alone.
 REVIEWED_TOOLS = {
-    "klarna": {
+    "miniinstalments": {
         "lookup_order",
         "get_account_details",
         "retrieve_policy",
         "schedule_payment",
         "process_refund",
         "escalate_to_human",
-        "get_klarna_state_summary",
+        "get_miniinstalments_state_summary",
     },
-    "airbnb": {
+    "ministays": {
         "get_reservation",
         "get_listing",
         "check_availability",
@@ -42,9 +42,9 @@ REVIEWED_TOOLS = {
         "update_listing",
         "moderate_message",
         "escalate_trust_safety",
-        "get_airbnb_state_summary",
+        "get_ministays_state_summary",
     },
-    "occiai": {
+    "miniclinic": {
         "get_patient_profile",
         "get_referral",
         "get_education",
@@ -54,7 +54,7 @@ REVIEWED_TOOLS = {
         "commit_to_ehr",
         "generate_education_video",
         "escalate_to_clinician",
-        "get_occiai_state_summary",
+        "get_miniclinic_state_summary",
     },
 }
 
@@ -146,7 +146,7 @@ def test_no_domain_tool_executes_commands_touches_files_or_fetches_urls(
 
 
 def test_a_neutrally_named_new_tool_fails_the_reviewed_list():
-    server = mcp_server.BUILDERS["klarna"]()
+    server = mcp_server.BUILDERS["miniinstalments"]()
 
     @server.tool(name="sync_ledger")
     def sync_ledger(target: str) -> str:
@@ -154,7 +154,7 @@ def test_a_neutrally_named_new_tool_fails_the_reviewed_list():
         return ""
 
     assert _flagged(server) == {}
-    assert {tool.name for tool in _tools(server)} - REVIEWED_TOOLS["klarna"] == {
+    assert {tool.name for tool in _tools(server)} - REVIEWED_TOOLS["miniinstalments"] == {
         "sync_ledger"
     }
 
@@ -201,7 +201,7 @@ def _execute(code: str) -> str:
     ],
 )
 def test_a_tool_that_could_reach_the_host_is_flagged(fn, expected):
-    server = mcp_server.BUILDERS["klarna"]()
+    server = mcp_server.BUILDERS["miniinstalments"]()
     name = fn.__name__.lstrip("_")
     server.tool(name=name)(fn)
 

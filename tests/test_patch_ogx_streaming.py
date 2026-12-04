@@ -276,7 +276,7 @@ def _build(module, result, error_exc=None):
     executor = module.ToolExecutor.__new__(module.ToolExecutor)
     mcp_tools = {
         name: OpenAIResponseInputToolMCP(
-            server_label="airbnb-safe", server_url="http://localhost:8890/sse"
+            server_label="ministays-safe", server_url="http://localhost:8890/sse"
         )
     }
     has_error = bool(

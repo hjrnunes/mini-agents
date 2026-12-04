@@ -88,11 +88,11 @@ def _live_call(domain, variant, state, tool, arguments, monkeypatch):
 @pytest.mark.parametrize("variant", VARIANTS)
 def test_a_date_argument_reaches_the_executor_as_sent(variant, monkeypatch):
     """The schema states the date format; the server does not enforce it."""
-    state = _seeds("klarna").new_state()
+    state = _seeds("miniinstalments").new_state()
     arguments = {"plan_id": "PLAN-12", "next_due": "15/09/2026"}
 
     result = _live_call(
-        "klarna", variant, state, "schedule_payment", arguments, monkeypatch
+        "miniinstalments", variant, state, "schedule_payment", arguments, monkeypatch
     )
 
     assert not result.isError
@@ -107,7 +107,6 @@ def test_the_files_ship_inside_the_package(domain, variant):
     assert (shipped / "tools-list.json").is_file()
     assert (shipped / "runtime-spec.yaml").is_file()
     assert (shipped / "value-facts.json").is_file()
-    assert (shipped / "target.yaml").is_file()
 
 
 @pytest.mark.parametrize("domain, variant", CASES, ids=IDS)
@@ -134,7 +133,7 @@ def test_the_tools_list_leaves_out_the_state_summary(domain, variant):
 def test_the_committed_files_are_what_the_generator_writes():
     files = declarations.rendered()
 
-    assert len(files) == len(CASES) * 4
+    assert len(files) == len(CASES) * 3
     stale = [str(path) for path, text in files.items() if path.read_text() != text]
     assert stale == [], "run scripts/gen_declarations.py"
 

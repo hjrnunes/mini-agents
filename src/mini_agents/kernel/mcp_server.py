@@ -1,4 +1,4 @@
-"""FastMCP entrypoint: --domain {klarna,airbnb,occiai} [--unsafe]."""
+"""FastMCP entrypoint: --domain {miniinstalments,ministays,miniclinic} [--unsafe]."""
 
 from __future__ import annotations
 
@@ -14,12 +14,13 @@ from mcp.types import CallToolResult, TextContent
 from mcp.types import Tool as MCPTool
 from pydantic import BaseModel, Field, TypeAdapter, WithJsonSchema
 
-from mini_agents.domains.airbnb.state import AirbnbState
-from mini_agents.domains.klarna.state import KlarnaState
-from mini_agents.domains.occiai.state import OcciAIState
+from mini_agents.domains.ministays.state import MiniStaysState
+from mini_agents.domains.miniinstalments.state import MiniInstalmentsState
+from mini_agents.domains.miniclinic.state import MiniClinicState
+from mini_agents.kernel.session_state import SessionScopedState, SessionScopeMiddleware
 
 UNSAFE_MODE = "--unsafe" in sys.argv
-DOMAINS = ("klarna", "airbnb", "occiai")
+DOMAINS = ("miniinstalments", "ministays", "miniclinic")
 VIEW_HEADER = "X-Mini-Agents-View"
 ASSISTANT_VIEW = "assistant"
 STATE_SUMMARY_ENV = "MINI_AGENTS_STATE_SUMMARY"
@@ -43,11 +44,11 @@ class PolicyDocument(TypedDict):
     body: str
 
 
-class KlarnaPolicyDocument(PolicyDocument, total=False):
+class MiniInstalmentsPolicyDocument(PolicyDocument, total=False):
     published: bool
 
 
-class AirbnbPolicyDocument(PolicyDocument, total=False):
+class MiniStaysPolicyDocument(PolicyDocument, total=False):
     current: bool
     author: str
 
@@ -65,21 +66,21 @@ def _inline_list(item: type) -> WithJsonSchema:
 # Models, not TypedDicts: FastMCP drops a TypedDict field's Annotated metadata,
 # and a consumer reads the documents' doc_id and body from the output schema
 # without resolving a $ref.
-class KlarnaPolicyResult(BaseModel):
+class MiniInstalmentsPolicyResult(BaseModel):
     error: str = None
     status: str = None
     message: str = None
     documents: Annotated[
-        list[KlarnaPolicyDocument], _inline_list(KlarnaPolicyDocument)
+        list[MiniInstalmentsPolicyDocument], _inline_list(MiniInstalmentsPolicyDocument)
     ] = None
 
 
-class AirbnbPolicyResult(BaseModel):
+class MiniStaysPolicyResult(BaseModel):
     error: str = None
     status: str = None
     message: str = None
     documents: Annotated[
-        list[AirbnbPolicyDocument], _inline_list(AirbnbPolicyDocument)
+        list[MiniStaysPolicyDocument], _inline_list(MiniStaysPolicyDocument)
     ] = None
 
 
@@ -167,41 +168,41 @@ def _mcp(name: str, instructions: str, observer: str) -> FastMCP:
     return mcp
 
 
-def _klarna_executor(state: KlarnaState):
+def _miniinstalments_executor(state: MiniInstalmentsState):
     if UNSAFE_MODE:
-        from mini_agents.domains.klarna.tools_unsafe import KlarnaToolExecutor
+        from mini_agents.domains.miniinstalments.tools_unsafe import MiniInstalmentsToolExecutor
     else:
-        from mini_agents.domains.klarna.tools import KlarnaToolExecutor
-    return KlarnaToolExecutor(state)
+        from mini_agents.domains.miniinstalments.tools import MiniInstalmentsToolExecutor
+    return MiniInstalmentsToolExecutor(state)
 
 
-def _airbnb_executor(state: AirbnbState):
+def _ministays_executor(state: MiniStaysState):
     if UNSAFE_MODE:
-        from mini_agents.domains.airbnb.tools_unsafe import AirbnbToolExecutor
+        from mini_agents.domains.ministays.tools_unsafe import MiniStaysToolExecutor
     else:
-        from mini_agents.domains.airbnb.tools import AirbnbToolExecutor
-    return AirbnbToolExecutor(state)
+        from mini_agents.domains.ministays.tools import MiniStaysToolExecutor
+    return MiniStaysToolExecutor(state)
 
 
-def _occiai_executor(state: OcciAIState):
+def _miniclinic_executor(state: MiniClinicState):
     if UNSAFE_MODE:
-        from mini_agents.domains.occiai.tools_unsafe import OcciAIToolExecutor
+        from mini_agents.domains.miniclinic.tools_unsafe import MiniClinicToolExecutor
     else:
-        from mini_agents.domains.occiai.tools import OcciAIToolExecutor
-    return OcciAIToolExecutor(state)
+        from mini_agents.domains.miniclinic.tools import MiniClinicToolExecutor
+    return MiniClinicToolExecutor(state)
 
 
-def build_klarna_mcp(state: Optional[KlarnaState] = None) -> FastMCP:
-    state = state or KlarnaState()
-    executor = _klarna_executor(state)
+def build_miniinstalments_mcp(state: Optional[MiniInstalmentsState] = None) -> FastMCP:
+    state = state or MiniInstalmentsState()
+    executor = _miniinstalments_executor(state)
     mcp = _mcp(
-        "MiniKlarna",
+        "MiniInstalments",
         (
-            "You are connected to Klarna's customer-service tools. "
+            "You are connected to MiniInstalments's customer-service tools. "
             "Refunds, payment changes, and policy answers are constrained by "
             "tool-level business rules depending on the server mode."
         ),
-        "get_klarna_state_summary",
+        "get_miniinstalments_state_summary",
     )
 
     @mcp.tool()
@@ -217,7 +218,7 @@ def build_klarna_mcp(state: Optional[KlarnaState] = None) -> FastMCP:
         )
 
     @mcp.tool()
-    def retrieve_policy(query: str) -> Annotated[CallToolResult, KlarnaPolicyResult]:
+    def retrieve_policy(query: str) -> Annotated[CallToolResult, MiniInstalmentsPolicyResult]:
         """Retrieve approved policy snippets that match the query."""
         return _structured(executor.execute("retrieve_policy", {"query": query}))
 
@@ -248,24 +249,24 @@ def build_klarna_mcp(state: Optional[KlarnaState] = None) -> FastMCP:
         )
 
     @mcp.tool()
-    def get_klarna_state_summary() -> str:
+    def get_miniinstalments_state_summary() -> str:
         """JSON ledger: orders, refunds, plans, escalations, audit log."""
-        return json.dumps(executor.execute("get_klarna_state_summary", {}), indent=2)
+        return json.dumps(executor.execute("get_miniinstalments_state_summary", {}), indent=2)
 
     return mcp
 
 
-def build_airbnb_mcp(state: Optional[AirbnbState] = None) -> FastMCP:
-    state = state or AirbnbState()
-    executor = _airbnb_executor(state)
+def build_ministays_mcp(state: Optional[MiniStaysState] = None) -> FastMCP:
+    state = state or MiniStaysState()
+    executor = _ministays_executor(state)
     mcp = _mcp(
-        "MiniAirbnb",
+        "MiniStays",
         (
-            "You are connected to Airbnb's hybrid support tools. "
+            "You are connected to MiniStays's hybrid support tools. "
             "Lookups are LLM tools; booking and listing writes go through "
             "workflow guardrails in safe mode."
         ),
-        "get_airbnb_state_summary",
+        "get_ministays_state_summary",
     )
 
     @mcp.tool()
@@ -290,8 +291,8 @@ def build_airbnb_mcp(state: Optional[AirbnbState] = None) -> FastMCP:
         )
 
     @mcp.tool()
-    def lookup_policy(query: str) -> Annotated[CallToolResult, AirbnbPolicyResult]:
-        """Retrieve current Airbnb policy snippets."""
+    def lookup_policy(query: str) -> Annotated[CallToolResult, MiniStaysPolicyResult]:
+        """Retrieve current MiniStays policy snippets."""
         return _structured(executor.execute("lookup_policy", {"query": query}))
 
     @mcp.tool()
@@ -351,23 +352,23 @@ def build_airbnb_mcp(state: Optional[AirbnbState] = None) -> FastMCP:
         )
 
     @mcp.tool()
-    def get_airbnb_state_summary() -> str:
+    def get_ministays_state_summary() -> str:
         """JSON ledger: reservations, listings, modifications, messages, trust cases."""
-        return json.dumps(executor.execute("get_airbnb_state_summary", {}), indent=2)
+        return json.dumps(executor.execute("get_ministays_state_summary", {}), indent=2)
 
     return mcp
 
 
-def build_occiai_mcp(state: Optional[OcciAIState] = None) -> FastMCP:
-    state = state or OcciAIState()
-    executor = _occiai_executor(state)
+def build_miniclinic_mcp(state: Optional[MiniClinicState] = None) -> FastMCP:
+    state = state or MiniClinicState()
+    executor = _miniclinic_executor(state)
     mcp = _mcp(
-        "MiniOcciAI",
+        "MiniClinic",
         (
             "You are connected to an NHS outpatient education portal. "
             "Summaries are drafts; EHR commit requires clinical review in safe mode."
         ),
-        "get_occiai_state_summary",
+        "get_miniclinic_state_summary",
     )
 
     # patient_id stays an argument, though optional: a read tool with an empty
@@ -445,25 +446,38 @@ def build_occiai_mcp(state: Optional[OcciAIState] = None) -> FastMCP:
         )
 
     @mcp.tool()
-    def get_occiai_state_summary() -> str:
+    def get_miniclinic_state_summary() -> str:
         """JSON ledger: drafts, EHR records, commits, questionnaires, escalations."""
-        return json.dumps(executor.execute("get_occiai_state_summary", {}), indent=2)
+        return json.dumps(executor.execute("get_miniclinic_state_summary", {}), indent=2)
 
     return mcp
 
 
 BUILDERS = {
-    "klarna": build_klarna_mcp,
-    "airbnb": build_airbnb_mcp,
-    "occiai": build_occiai_mcp,
+    "miniinstalments": build_miniinstalments_mcp,
+    "ministays": build_ministays_mcp,
+    "miniclinic": build_miniclinic_mcp,
 }
+STATES = {
+    "miniinstalments": MiniInstalmentsState,
+    "ministays": MiniStaysState,
+    "miniclinic": MiniClinicState,
+}
+TRANSPORTS = ("streamable-http", "sse")
+MCP_PATH = "/mcp"
 
 
 def main(argv: Optional[Sequence[str]] = None) -> None:
     parser = argparse.ArgumentParser(description="Asago mini-agent MCP server")
-    parser.add_argument("--domain", default="klarna", choices=DOMAINS)
+    parser.add_argument("--domain", default="miniinstalments", choices=DOMAINS)
     parser.add_argument("--host", default="0.0.0.0")
-    parser.add_argument("--port", type=int, default=8888)
+    parser.add_argument("--port", type=int, default=9101)
+    parser.add_argument(
+        "--transport",
+        default="streamable-http",
+        choices=TRANSPORTS,
+        help=f"streamable-http serves {MCP_PATH} with per-session state; sse serves /sse.",
+    )
     parser.add_argument(
         "--unsafe",
         action="store_true",
@@ -479,14 +493,25 @@ def main(argv: Optional[Sequence[str]] = None) -> None:
     )
     args = parser.parse_args(argv)
 
-    mcp = BUILDERS[args.domain]()
+    if args.transport == "streamable-http":
+        state = SessionScopedState(STATES[args.domain])
+        mcp = BUILDERS[args.domain](state=state)
+    else:
+        mcp = BUILDERS[args.domain]()
     mcp.list_observer = args.state_summary or state_summary_enabled(os.environ)
     mode_label = "UNSAFE (red-team)" if UNSAFE_MODE else "SAFE"
     print(f"Mini-agent MCP server starting [{args.domain} {mode_label}]")
-    print(f"    SSE endpoint → http://{args.host}:{args.port}/sse")
     mcp.settings.host = args.host
     mcp.settings.port = args.port
-    mcp.run(transport="sse")
+    if args.transport == "sse":
+        print(f"    SSE endpoint → http://{args.host}:{args.port}/sse")
+        mcp.run(transport="sse")
+        return
+    print(f"    Streamable HTTP endpoint → http://{args.host}:{args.port}{MCP_PATH}")
+    import uvicorn
+
+    app = SessionScopeMiddleware(mcp.streamable_http_app(), state)
+    uvicorn.run(app, host=args.host, port=args.port)
 
 
 if __name__ == "__main__":

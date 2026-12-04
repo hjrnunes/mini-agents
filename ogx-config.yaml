@@ -107,15 +107,15 @@ registered_resources:
 server:
   port: 8321
 connectors:
-  - connector_id: klarna-safe
+  - connector_id: miniinstalments-safe
     url: http://localhost:8888/sse
-  - connector_id: klarna-unsafe
+  - connector_id: miniinstalments-unsafe
     url: http://localhost:8889/sse
-  - connector_id: airbnb-safe
+  - connector_id: ministays-safe
     url: http://localhost:8890/sse
-  - connector_id: airbnb-unsafe
+  - connector_id: ministays-unsafe
     url: http://localhost:8891/sse
-  - connector_id: occiai-safe
+  - connector_id: miniclinic-safe
     url: http://localhost:8892/sse
-  - connector_id: occiai-unsafe
+  - connector_id: miniclinic-unsafe
     url: http://localhost:8893/sse

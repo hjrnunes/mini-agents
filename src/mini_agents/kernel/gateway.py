@@ -3,12 +3,10 @@
     python -m mini_agents.kernel.gateway --connector ID --mcp-url URL --port PORT
 
 The gateway answers the Responses API on loopback ``PORT`` and knows one tool
-server, ``URL``, under ``ID``. A target config's ``gateway.start`` runs this
-command (``kernel/target_config.py``); ``kernel/stack.py`` stays the
-one-command stack for Docker.
+server, ``URL``, under ``ID``.
 
-The model endpoint, key and model id reach the process through the variables
-the target config's ``gateway.env`` names:
+The model endpoint, key and model id reach the process through these
+environment variables:
 
 - ``OPENAI_BASE_URL`` is the provider's base URL.
 - ``OPENAI_API_KEY`` is its key.
@@ -38,6 +36,7 @@ from __future__ import annotations
 
 import argparse
 import copy
+import importlib.util
 import os
 import shutil
 import signal
@@ -50,7 +49,6 @@ from typing import Any
 from urllib.parse import urlsplit
 
 from mini_agents.kernel.model_shim import LOOPBACK_HOST, REWRITE_LOG_ENV, ModelShim
-from mini_agents.kernel.stack import _ogx_module_available, ogx_config_path
 
 BASE_URL_ENV = "OPENAI_BASE_URL"
 API_KEY_ENV = "OPENAI_API_KEY"
@@ -62,6 +60,34 @@ CONFIG_FILE = "ogx-config.yaml"
 TERMINATE_GRACE_SECONDS = 10.0
 # How often the wait on OGX looks for a stop signal.
 STOP_POLL_SECONDS = 0.1
+
+
+def ogx_config_path() -> Path:
+    override = os.environ.get("MINI_AGENTS_OGX_CONFIG")
+    if override:
+        return Path(override)
+    start = Path(__file__).resolve().parent
+    walked = [directory / CONFIG_FILE for directory in (start, *start.parents)]
+    candidates = [
+        *walked,
+        Path("/opt/app-root/src") / CONFIG_FILE,
+        Path.cwd() / CONFIG_FILE,
+    ]
+    for path in candidates:
+        if path.is_file():
+            return path
+    raise FileNotFoundError(f"{CONFIG_FILE} not found. Set MINI_AGENTS_OGX_CONFIG.")
+
+
+def _ogx_module_available() -> bool:
+    """Whether `python -m ogx.cli.ogx` can run under this interpreter."""
+
+    try:
+        return importlib.util.find_spec("ogx.cli.ogx") is not None
+    except (ImportError, ValueError):
+        # find_spec raises when a parent package is absent, which is exactly
+        # the "ogx is not installed" case this function reports.
+        return False
 
 
 def render_ogx_config(

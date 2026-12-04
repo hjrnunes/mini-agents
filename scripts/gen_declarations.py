@@ -1,6 +1,4 @@
-"""Write (or with --check, verify) src/mini_agents/declarations/.
-
-That is each variant's declaration files and its target.yaml."""
+"""Write (or with --check, verify) src/mini_agents/declarations/."""
 
 from __future__ import annotations
 

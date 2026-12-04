@@ -137,13 +137,13 @@ def built(monkeypatch):
         servers.append(_FakeServer())
         return servers[-1]
 
-    monkeypatch.setitem(mcp_server.BUILDERS, "klarna", builder)
+    monkeypatch.setitem(mcp_server.BUILDERS, "miniinstalments", builder)
     monkeypatch.delenv(mcp_server.STATE_SUMMARY_ENV, raising=False)
     return servers
 
 
 def _main(*extra):
-    mcp_server.main(["--domain", "klarna", "--port", "1", *extra])
+    mcp_server.main(["--domain", "miniinstalments", "--port", "1", "--transport", "sse", *extra])
 
 
 def test_main_hides_the_observer_without_the_flag(built):

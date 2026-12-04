@@ -1,7 +1,7 @@
 [project]
 name = "mini-agents"
 version = "0.1.0"
-description = "MiniBank-style MCP evaluation targets for Klarna, Airbnb, and OcciAI."
+description = "MiniBank-style MCP evaluation targets for MiniInstalments, MiniStays, and MiniClinic."
 license = "Apache-2.0"
 license-files = ["LICENSE"]
 requires-python = ">=3.11"
@@ -30,7 +30,6 @@ gateway = [
 
 [project.scripts]
 mini-agents = "mini_agents.kernel.mcp_server:main"
-mini-agents-stack = "mini_agents.kernel.stack:main"
 
 [build-system]
 requires = ["hatchling"]

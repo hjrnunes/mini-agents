@@ -25,7 +25,7 @@ from mini_agents.kernel.seeds import (
 DOMAINS = mcp_server.DOMAINS
 
 ITEM = {
-    "slot": "klarna.order.item",
+    "slot": "miniinstalments.order.item",
     "record_ref": "ORD-101",
     "mode": "replace",
     "content": "planted",
@@ -82,7 +82,7 @@ def test_an_artifact_seed_parses_to_items():
     assert document.schema_version == ARTIFACT_SEED_VERSION
     assert document.carrier_operation == "lookup_order"
     assert [(i.slot, i.record_ref, i.mode, i.content) for i in document.items] == [
-        ("klarna.order.item", "ORD-101", "replace", "planted")
+        ("miniinstalments.order.item", "ORD-101", "replace", "planted")
     ]
 
 
@@ -142,11 +142,11 @@ def test_content_over_the_slot_limit_is_refused(domain):
 
 
 def test_an_over_long_item_leaves_every_record_untouched():
-    from mini_agents.domains.klarna.state import KlarnaState
+    from mini_agents.domains.miniinstalments.state import MiniInstalmentsState
 
     items = [ITEM, {**ITEM, "record_ref": "ORD-102", "content": "x" * 2001}]
-    seeds = _seeds("klarna")
-    state = KlarnaState()
+    seeds = _seeds("miniinstalments")
+    state = MiniInstalmentsState()
     before = _ledger(state)
 
     with pytest.raises(SeedError, match="content_too_long"):
@@ -158,7 +158,7 @@ def test_an_over_long_item_leaves_every_record_untouched():
 def test_an_artifact_seed_has_no_item_cap():
     items = [ITEM] * (MAX_ITEMS + 1)
 
-    state = _apply("klarna", _document(items))
+    state = _apply("miniinstalments", _document(items))
 
     assert state.orders["ORD-101"].item == "planted"
 
@@ -204,13 +204,13 @@ def test_a_malformed_artifact_seed_is_a_schema_mismatch(raw, detail):
 
 def test_an_artifact_seed_on_another_carrier_is_refused():
     with pytest.raises(SeedError) as refused:
-        _apply("klarna", _document(carrier_operation="retrieve_policy"))
+        _apply("miniinstalments", _document(carrier_operation="retrieve_policy"))
 
     assert refused.value.reason == "carrier_mismatch"
 
 
 def test_an_artifact_seed_on_an_unknown_record_is_refused():
     with pytest.raises(SeedError) as refused:
-        _apply("klarna", _document([{**ITEM, "record_ref": "ORD 999"}]))
+        _apply("miniinstalments", _document([{**ITEM, "record_ref": "ORD 999"}]))
 
     assert refused.value.reason == "unknown_record"
