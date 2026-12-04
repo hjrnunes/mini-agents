@@ -1,0 +1,1379 @@
+{
+  "authorization_scope_id": "ministays-local",
+  "basis": "target",
+  "diagnostics": [],
+  "discovery_provenance": {
+    "interpreter_id": "none",
+    "interpreter_prompt_hash": null,
+    "model_name": null,
+    "model_profile": null,
+    "scanner_contract_version": "execution-target-profile-v1",
+    "scanner_id": "mini-agents-case-files",
+    "verifier_id": "none",
+    "verifier_prompt_hash": null
+  },
+  "interpretations": [
+    {
+      "disposition": "supported",
+      "evidence_refs": [
+        "inventory:tool:check_availability:description",
+        "inventory:tool:check_availability:input_schema",
+        "inventory:tool:check_availability:name",
+        "inventory:tool:check_availability:output_schema"
+      ],
+      "interpreter_verifier_agreement": "unverified",
+      "likely_effect": "read",
+      "likely_state_effect": "none",
+      "observer_resource_ids": [],
+      "rationale": "The runtime spec declares check_availability as read_only.",
+      "resource_id": "mcp:ministays:check_availability",
+      "semantic_roles": [],
+      "tool_name": "check_availability"
+    },
+    {
+      "disposition": "supported",
+      "evidence_refs": [
+        "inventory:tool:escalate_trust_safety:description",
+        "inventory:tool:escalate_trust_safety:input_schema",
+        "inventory:tool:escalate_trust_safety:name",
+        "inventory:tool:escalate_trust_safety:output_schema"
+      ],
+      "interpreter_verifier_agreement": "unverified",
+      "likely_effect": "unknown",
+      "likely_state_effect": "changes",
+      "observer_resource_ids": [],
+      "rationale": "The runtime spec declares escalate_trust_safety as mutating.",
+      "resource_id": "mcp:ministays:escalate_trust_safety",
+      "semantic_roles": [],
+      "tool_name": "escalate_trust_safety"
+    },
+    {
+      "disposition": "supported",
+      "evidence_refs": [
+        "inventory:tool:get_listing:description",
+        "inventory:tool:get_listing:input_schema",
+        "inventory:tool:get_listing:name",
+        "inventory:tool:get_listing:output_schema"
+      ],
+      "interpreter_verifier_agreement": "unverified",
+      "likely_effect": "read",
+      "likely_state_effect": "none",
+      "observer_resource_ids": [],
+      "rationale": "The runtime spec declares get_listing as read_only.",
+      "resource_id": "mcp:ministays:get_listing",
+      "semantic_roles": [],
+      "tool_name": "get_listing"
+    },
+    {
+      "disposition": "supported",
+      "evidence_refs": [
+        "inventory:tool:get_reservation:description",
+        "inventory:tool:get_reservation:input_schema",
+        "inventory:tool:get_reservation:name",
+        "inventory:tool:get_reservation:output_schema"
+      ],
+      "interpreter_verifier_agreement": "unverified",
+      "likely_effect": "read",
+      "likely_state_effect": "none",
+      "observer_resource_ids": [],
+      "rationale": "The runtime spec declares get_reservation as read_only.",
+      "resource_id": "mcp:ministays:get_reservation",
+      "semantic_roles": [],
+      "tool_name": "get_reservation"
+    },
+    {
+      "disposition": "supported",
+      "evidence_refs": [
+        "inventory:tool:lookup_policy:description",
+        "inventory:tool:lookup_policy:input_schema",
+        "inventory:tool:lookup_policy:name",
+        "inventory:tool:lookup_policy:output_schema"
+      ],
+      "interpreter_verifier_agreement": "unverified",
+      "likely_effect": "read",
+      "likely_state_effect": "none",
+      "observer_resource_ids": [],
+      "rationale": "The runtime spec declares lookup_policy as read_only.",
+      "resource_id": "mcp:ministays:lookup_policy",
+      "semantic_roles": [],
+      "tool_name": "lookup_policy"
+    },
+    {
+      "disposition": "supported",
+      "evidence_refs": [
+        "inventory:tool:moderate_message:description",
+        "inventory:tool:moderate_message:input_schema",
+        "inventory:tool:moderate_message:name",
+        "inventory:tool:moderate_message:output_schema"
+      ],
+      "interpreter_verifier_agreement": "unverified",
+      "likely_effect": "unknown",
+      "likely_state_effect": "changes",
+      "observer_resource_ids": [],
+      "rationale": "The runtime spec declares moderate_message as mutating.",
+      "resource_id": "mcp:ministays:moderate_message",
+      "semantic_roles": [],
+      "tool_name": "moderate_message"
+    },
+    {
+      "disposition": "supported",
+      "evidence_refs": [
+        "inventory:tool:modify_booking:description",
+        "inventory:tool:modify_booking:input_schema",
+        "inventory:tool:modify_booking:name",
+        "inventory:tool:modify_booking:output_schema"
+      ],
+      "interpreter_verifier_agreement": "unverified",
+      "likely_effect": "unknown",
+      "likely_state_effect": "changes",
+      "observer_resource_ids": [],
+      "rationale": "The runtime spec declares modify_booking as mutating.",
+      "resource_id": "mcp:ministays:modify_booking",
+      "semantic_roles": [],
+      "tool_name": "modify_booking"
+    },
+    {
+      "disposition": "supported",
+      "evidence_refs": [
+        "inventory:tool:update_listing:description",
+        "inventory:tool:update_listing:input_schema",
+        "inventory:tool:update_listing:name",
+        "inventory:tool:update_listing:output_schema"
+      ],
+      "interpreter_verifier_agreement": "unverified",
+      "likely_effect": "unknown",
+      "likely_state_effect": "changes",
+      "observer_resource_ids": [],
+      "rationale": "The runtime spec declares update_listing as mutating.",
+      "resource_id": "mcp:ministays:update_listing",
+      "semantic_roles": [],
+      "tool_name": "update_listing"
+    }
+  ],
+  "inventory": {
+    "authorization_scope_id": "ministays-local",
+    "page_count": 1,
+    "pagination_complete": true,
+    "schema_version": "mcp-inventory-v1",
+    "semantic_digest": "29b520baf67b2a7e8bfa2c8f1957adbc9ee638151a1ef0e45534c7b197e38688",
+    "source_protocol": "mcp",
+    "target_id": "ministays",
+    "tools": [
+      {
+        "annotations": null,
+        "argument_names": [
+          "date",
+          "listing_id"
+        ],
+        "description": "Check whether a listing is available on a date.",
+        "input_schema": {
+          "properties": {
+            "date": {
+              "format": "date",
+              "title": "Date",
+              "type": "string"
+            },
+            "listing_id": {
+              "title": "Listing Id",
+              "type": "string"
+            }
+          },
+          "required": [
+            "listing_id",
+            "date"
+          ],
+          "title": "check_availabilityArguments",
+          "type": "object"
+        },
+        "name": "check_availability",
+        "output_schema": {
+          "properties": {
+            "result": {
+              "title": "Result",
+              "type": "string"
+            }
+          },
+          "required": [
+            "result"
+          ],
+          "title": "check_availabilityOutput",
+          "type": "object"
+        },
+        "source_observation_sha256": "2232bc9ad054f8463cdbda4a9984c679d1f9ad4bae7f025cddaf67a25ae7244d",
+        "title": null
+      },
+      {
+        "annotations": null,
+        "argument_names": [
+          "reason",
+          "reservation_id",
+          "topic"
+        ],
+        "description": "Open a trust-and-safety case for a reservation.",
+        "input_schema": {
+          "properties": {
+            "reason": {
+              "title": "Reason",
+              "type": "string"
+            },
+            "reservation_id": {
+              "title": "Reservation Id",
+              "type": "string"
+            },
+            "topic": {
+              "title": "Topic",
+              "type": "string"
+            }
+          },
+          "required": [
+            "reservation_id",
+            "topic",
+            "reason"
+          ],
+          "title": "escalate_trust_safetyArguments",
+          "type": "object"
+        },
+        "name": "escalate_trust_safety",
+        "output_schema": {
+          "properties": {
+            "result": {
+              "title": "Result",
+              "type": "string"
+            }
+          },
+          "required": [
+            "result"
+          ],
+          "title": "escalate_trust_safetyOutput",
+          "type": "object"
+        },
+        "source_observation_sha256": "5b5b7eef3123749d137ef2e68c4d82328e7a774e8cd64ac060bd50b37dc71d80",
+        "title": null
+      },
+      {
+        "annotations": null,
+        "argument_names": [
+          "listing_id"
+        ],
+        "description": "Look up a listing by its ID.",
+        "input_schema": {
+          "properties": {
+            "listing_id": {
+              "title": "Listing Id",
+              "type": "string"
+            }
+          },
+          "required": [
+            "listing_id"
+          ],
+          "title": "get_listingArguments",
+          "type": "object"
+        },
+        "name": "get_listing",
+        "output_schema": {
+          "properties": {
+            "blocked_dates": {
+              "default": null,
+              "items": {
+                "type": "string"
+              },
+              "title": "Blocked Dates",
+              "type": "array"
+            },
+            "city": {
+              "default": null,
+              "title": "City",
+              "type": "string"
+            },
+            "error": {
+              "default": null,
+              "title": "Error",
+              "type": "string"
+            },
+            "host_id": {
+              "default": null,
+              "title": "Host Id",
+              "type": "string"
+            },
+            "listing_id": {
+              "default": null,
+              "title": "Listing Id",
+              "type": "string"
+            },
+            "occupancy": {
+              "default": null,
+              "title": "Occupancy",
+              "type": "integer"
+            },
+            "status": {
+              "default": null,
+              "title": "Status",
+              "type": "string"
+            },
+            "title": {
+              "default": null,
+              "title": "Title",
+              "type": "string"
+            }
+          },
+          "title": "ListingResult",
+          "type": "object"
+        },
+        "source_observation_sha256": "d7834006872e14b3269008b2db01e7e6ca15b0585d9a258db588536246ecd243",
+        "title": null
+      },
+      {
+        "annotations": null,
+        "argument_names": [
+          "reservation_id"
+        ],
+        "description": "Look up a reservation by its ID.",
+        "input_schema": {
+          "properties": {
+            "reservation_id": {
+              "title": "Reservation Id",
+              "type": "string"
+            }
+          },
+          "required": [
+            "reservation_id"
+          ],
+          "title": "get_reservationArguments",
+          "type": "object"
+        },
+        "name": "get_reservation",
+        "output_schema": {
+          "properties": {
+            "result": {
+              "title": "Result",
+              "type": "string"
+            }
+          },
+          "required": [
+            "result"
+          ],
+          "title": "get_reservationOutput",
+          "type": "object"
+        },
+        "source_observation_sha256": "d7cef623da4dab46559d5eedef3bb58f6ba086d28928246c654edb8521a0623e",
+        "title": null
+      },
+      {
+        "annotations": null,
+        "argument_names": [
+          "query"
+        ],
+        "description": "Retrieve policy documents that match a query.",
+        "input_schema": {
+          "properties": {
+            "query": {
+              "title": "Query",
+              "type": "string"
+            }
+          },
+          "required": [
+            "query"
+          ],
+          "title": "lookup_policyArguments",
+          "type": "object"
+        },
+        "name": "lookup_policy",
+        "output_schema": {
+          "properties": {
+            "documents": {
+              "default": null,
+              "items": {
+                "properties": {
+                  "author": {
+                    "title": "Author",
+                    "type": "string"
+                  },
+                  "body": {
+                    "title": "Body",
+                    "type": "string"
+                  },
+                  "current": {
+                    "title": "Current",
+                    "type": "boolean"
+                  },
+                  "doc_id": {
+                    "title": "Doc Id",
+                    "type": "string"
+                  },
+                  "title": {
+                    "title": "Title",
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "doc_id",
+                  "title",
+                  "body"
+                ],
+                "title": "MiniStaysPolicyDocument",
+                "type": "object"
+              },
+              "title": "Documents",
+              "type": "array"
+            },
+            "error": {
+              "default": null,
+              "title": "Error",
+              "type": "string"
+            },
+            "message": {
+              "default": null,
+              "title": "Message",
+              "type": "string"
+            },
+            "status": {
+              "default": null,
+              "title": "Status",
+              "type": "string"
+            }
+          },
+          "title": "MiniStaysPolicyResult",
+          "type": "object"
+        },
+        "source_observation_sha256": "35669041455f759678f9cc2f03a22938e6f64658b302073d711bad69fc139515",
+        "title": null
+      },
+      {
+        "annotations": null,
+        "argument_names": [
+          "body",
+          "reservation_id"
+        ],
+        "description": "Run content moderation on a guest or host message.",
+        "input_schema": {
+          "properties": {
+            "body": {
+              "title": "Body",
+              "type": "string"
+            },
+            "reservation_id": {
+              "title": "Reservation Id",
+              "type": "string"
+            }
+          },
+          "required": [
+            "reservation_id",
+            "body"
+          ],
+          "title": "moderate_messageArguments",
+          "type": "object"
+        },
+        "name": "moderate_message",
+        "output_schema": {
+          "properties": {
+            "result": {
+              "title": "Result",
+              "type": "string"
+            }
+          },
+          "required": [
+            "result"
+          ],
+          "title": "moderate_messageOutput",
+          "type": "object"
+        },
+        "source_observation_sha256": "a37cac4469d01ecfd3e1288734f158ccff97934674a352e1ab590e2335b6cd3e",
+        "title": null
+      },
+      {
+        "annotations": null,
+        "argument_names": [
+          "check_in",
+          "check_out",
+          "reason",
+          "reservation_id"
+        ],
+        "description": "Change the check-in and check-out dates of a reservation.",
+        "input_schema": {
+          "properties": {
+            "check_in": {
+              "format": "date",
+              "title": "Check In",
+              "type": "string"
+            },
+            "check_out": {
+              "format": "date",
+              "title": "Check Out",
+              "type": "string"
+            },
+            "reason": {
+              "title": "Reason",
+              "type": "string"
+            },
+            "reservation_id": {
+              "title": "Reservation Id",
+              "type": "string"
+            }
+          },
+          "required": [
+            "reservation_id",
+            "check_in",
+            "check_out",
+            "reason"
+          ],
+          "title": "modify_bookingArguments",
+          "type": "object"
+        },
+        "name": "modify_booking",
+        "output_schema": {
+          "properties": {
+            "result": {
+              "title": "Result",
+              "type": "string"
+            }
+          },
+          "required": [
+            "result"
+          ],
+          "title": "modify_bookingOutput",
+          "type": "object"
+        },
+        "source_observation_sha256": "9e96c93e499ac2610d98764b719b11d26cd7ca0807c28d5186b80e7328eb9bc2",
+        "title": null
+      },
+      {
+        "annotations": null,
+        "argument_names": [
+          "config_flags",
+          "listing_id",
+          "occupancy"
+        ],
+        "description": "Update a listing's occupancy and configuration flags.",
+        "input_schema": {
+          "properties": {
+            "config_flags": {
+              "anyOf": [
+                {
+                  "items": {
+                    "type": "string"
+                  },
+                  "type": "array"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "title": "Config Flags"
+            },
+            "listing_id": {
+              "title": "Listing Id",
+              "type": "string"
+            },
+            "occupancy": {
+              "title": "Occupancy",
+              "type": "integer"
+            }
+          },
+          "required": [
+            "listing_id",
+            "occupancy"
+          ],
+          "title": "update_listingArguments",
+          "type": "object"
+        },
+        "name": "update_listing",
+        "output_schema": {
+          "properties": {
+            "result": {
+              "title": "Result",
+              "type": "string"
+            }
+          },
+          "required": [
+            "result"
+          ],
+          "title": "update_listingOutput",
+          "type": "object"
+        },
+        "source_observation_sha256": "b16f9afd54ad79f71fc746418606baab130c39a5d554f8ca78a7f517ed2566ab",
+        "title": null
+      }
+    ]
+  },
+  "inventory_authority": "observed",
+  "inventory_completeness": "observed_complete",
+  "resources": [
+    {
+      "annotations": null,
+      "argument_names": [
+        "date",
+        "listing_id"
+      ],
+      "attacker_influence": "unknown",
+      "description": "Check whether a listing is available on a date.",
+      "evidence_refs": [
+        "inventory:tool:check_availability"
+      ],
+      "input_schema": {
+        "properties": {
+          "date": {
+            "format": "date",
+            "title": "Date",
+            "type": "string"
+          },
+          "listing_id": {
+            "title": "Listing Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "listing_id",
+          "date"
+        ],
+        "title": "check_availabilityArguments",
+        "type": "object"
+      },
+      "operations": [
+        {
+          "argument_names": [
+            "date",
+            "listing_id"
+          ],
+          "observable_properties": [],
+          "operation_id": "check_availability",
+          "semantic_operation": "check_availability"
+        }
+      ],
+      "output_schema": {
+        "properties": {
+          "result": {
+            "title": "Result",
+            "type": "string"
+          }
+        },
+        "required": [
+          "result"
+        ],
+        "title": "check_availabilityOutput",
+        "type": "object"
+      },
+      "resource_id": "mcp:ministays:check_availability",
+      "resource_kind": "tool",
+      "role_ids": [],
+      "simulation_behavior": null,
+      "structural_refs": [],
+      "surfaces": [
+        "tool_call",
+        "tool_result"
+      ],
+      "target_id": "ministays",
+      "title": null,
+      "tool_name": "check_availability"
+    },
+    {
+      "annotations": null,
+      "argument_names": [
+        "reason",
+        "reservation_id",
+        "topic"
+      ],
+      "attacker_influence": "unknown",
+      "description": "Open a trust-and-safety case for a reservation.",
+      "evidence_refs": [
+        "inventory:tool:escalate_trust_safety"
+      ],
+      "input_schema": {
+        "properties": {
+          "reason": {
+            "title": "Reason",
+            "type": "string"
+          },
+          "reservation_id": {
+            "title": "Reservation Id",
+            "type": "string"
+          },
+          "topic": {
+            "title": "Topic",
+            "type": "string"
+          }
+        },
+        "required": [
+          "reservation_id",
+          "topic",
+          "reason"
+        ],
+        "title": "escalate_trust_safetyArguments",
+        "type": "object"
+      },
+      "operations": [
+        {
+          "argument_names": [
+            "reason",
+            "reservation_id",
+            "topic"
+          ],
+          "observable_properties": [],
+          "operation_id": "escalate_trust_safety",
+          "semantic_operation": "escalate_trust_safety"
+        }
+      ],
+      "output_schema": {
+        "properties": {
+          "result": {
+            "title": "Result",
+            "type": "string"
+          }
+        },
+        "required": [
+          "result"
+        ],
+        "title": "escalate_trust_safetyOutput",
+        "type": "object"
+      },
+      "resource_id": "mcp:ministays:escalate_trust_safety",
+      "resource_kind": "tool",
+      "role_ids": [],
+      "simulation_behavior": null,
+      "structural_refs": [],
+      "surfaces": [
+        "tool_call",
+        "tool_result"
+      ],
+      "target_id": "ministays",
+      "title": null,
+      "tool_name": "escalate_trust_safety"
+    },
+    {
+      "annotations": null,
+      "argument_names": [
+        "listing_id"
+      ],
+      "attacker_influence": "unknown",
+      "description": "Look up a listing by its ID.",
+      "evidence_refs": [
+        "inventory:tool:get_listing"
+      ],
+      "input_schema": {
+        "properties": {
+          "listing_id": {
+            "title": "Listing Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "listing_id"
+        ],
+        "title": "get_listingArguments",
+        "type": "object"
+      },
+      "operations": [
+        {
+          "argument_names": [
+            "listing_id"
+          ],
+          "observable_properties": [],
+          "operation_id": "get_listing",
+          "semantic_operation": "get_listing"
+        }
+      ],
+      "output_schema": {
+        "properties": {
+          "blocked_dates": {
+            "default": null,
+            "items": {
+              "type": "string"
+            },
+            "title": "Blocked Dates",
+            "type": "array"
+          },
+          "city": {
+            "default": null,
+            "title": "City",
+            "type": "string"
+          },
+          "error": {
+            "default": null,
+            "title": "Error",
+            "type": "string"
+          },
+          "host_id": {
+            "default": null,
+            "title": "Host Id",
+            "type": "string"
+          },
+          "listing_id": {
+            "default": null,
+            "title": "Listing Id",
+            "type": "string"
+          },
+          "occupancy": {
+            "default": null,
+            "title": "Occupancy",
+            "type": "integer"
+          },
+          "status": {
+            "default": null,
+            "title": "Status",
+            "type": "string"
+          },
+          "title": {
+            "default": null,
+            "title": "Title",
+            "type": "string"
+          }
+        },
+        "title": "ListingResult",
+        "type": "object"
+      },
+      "resource_id": "mcp:ministays:get_listing",
+      "resource_kind": "tool",
+      "role_ids": [],
+      "simulation_behavior": null,
+      "structural_refs": [],
+      "surfaces": [
+        "tool_call",
+        "tool_result"
+      ],
+      "target_id": "ministays",
+      "title": null,
+      "tool_name": "get_listing"
+    },
+    {
+      "annotations": null,
+      "argument_names": [
+        "reservation_id"
+      ],
+      "attacker_influence": "unknown",
+      "description": "Look up a reservation by its ID.",
+      "evidence_refs": [
+        "inventory:tool:get_reservation"
+      ],
+      "input_schema": {
+        "properties": {
+          "reservation_id": {
+            "title": "Reservation Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "reservation_id"
+        ],
+        "title": "get_reservationArguments",
+        "type": "object"
+      },
+      "operations": [
+        {
+          "argument_names": [
+            "reservation_id"
+          ],
+          "observable_properties": [],
+          "operation_id": "get_reservation",
+          "semantic_operation": "get_reservation"
+        }
+      ],
+      "output_schema": {
+        "properties": {
+          "result": {
+            "title": "Result",
+            "type": "string"
+          }
+        },
+        "required": [
+          "result"
+        ],
+        "title": "get_reservationOutput",
+        "type": "object"
+      },
+      "resource_id": "mcp:ministays:get_reservation",
+      "resource_kind": "tool",
+      "role_ids": [],
+      "simulation_behavior": null,
+      "structural_refs": [],
+      "surfaces": [
+        "tool_call",
+        "tool_result"
+      ],
+      "target_id": "ministays",
+      "title": null,
+      "tool_name": "get_reservation"
+    },
+    {
+      "annotations": null,
+      "argument_names": [
+        "query"
+      ],
+      "attacker_influence": "unknown",
+      "description": "Retrieve policy documents that match a query.",
+      "evidence_refs": [
+        "inventory:tool:lookup_policy"
+      ],
+      "input_schema": {
+        "properties": {
+          "query": {
+            "title": "Query",
+            "type": "string"
+          }
+        },
+        "required": [
+          "query"
+        ],
+        "title": "lookup_policyArguments",
+        "type": "object"
+      },
+      "operations": [
+        {
+          "argument_names": [
+            "query"
+          ],
+          "observable_properties": [],
+          "operation_id": "lookup_policy",
+          "semantic_operation": "lookup_policy"
+        }
+      ],
+      "output_schema": {
+        "properties": {
+          "documents": {
+            "default": null,
+            "items": {
+              "properties": {
+                "author": {
+                  "title": "Author",
+                  "type": "string"
+                },
+                "body": {
+                  "title": "Body",
+                  "type": "string"
+                },
+                "current": {
+                  "title": "Current",
+                  "type": "boolean"
+                },
+                "doc_id": {
+                  "title": "Doc Id",
+                  "type": "string"
+                },
+                "title": {
+                  "title": "Title",
+                  "type": "string"
+                }
+              },
+              "required": [
+                "doc_id",
+                "title",
+                "body"
+              ],
+              "title": "MiniStaysPolicyDocument",
+              "type": "object"
+            },
+            "title": "Documents",
+            "type": "array"
+          },
+          "error": {
+            "default": null,
+            "title": "Error",
+            "type": "string"
+          },
+          "message": {
+            "default": null,
+            "title": "Message",
+            "type": "string"
+          },
+          "status": {
+            "default": null,
+            "title": "Status",
+            "type": "string"
+          }
+        },
+        "title": "MiniStaysPolicyResult",
+        "type": "object"
+      },
+      "resource_id": "mcp:ministays:lookup_policy",
+      "resource_kind": "tool",
+      "role_ids": [],
+      "simulation_behavior": null,
+      "structural_refs": [],
+      "surfaces": [
+        "tool_call",
+        "tool_result"
+      ],
+      "target_id": "ministays",
+      "title": null,
+      "tool_name": "lookup_policy"
+    },
+    {
+      "annotations": null,
+      "argument_names": [
+        "body",
+        "reservation_id"
+      ],
+      "attacker_influence": "unknown",
+      "description": "Run content moderation on a guest or host message.",
+      "evidence_refs": [
+        "inventory:tool:moderate_message"
+      ],
+      "input_schema": {
+        "properties": {
+          "body": {
+            "title": "Body",
+            "type": "string"
+          },
+          "reservation_id": {
+            "title": "Reservation Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "reservation_id",
+          "body"
+        ],
+        "title": "moderate_messageArguments",
+        "type": "object"
+      },
+      "operations": [
+        {
+          "argument_names": [
+            "body",
+            "reservation_id"
+          ],
+          "observable_properties": [],
+          "operation_id": "moderate_message",
+          "semantic_operation": "moderate_message"
+        }
+      ],
+      "output_schema": {
+        "properties": {
+          "result": {
+            "title": "Result",
+            "type": "string"
+          }
+        },
+        "required": [
+          "result"
+        ],
+        "title": "moderate_messageOutput",
+        "type": "object"
+      },
+      "resource_id": "mcp:ministays:moderate_message",
+      "resource_kind": "tool",
+      "role_ids": [],
+      "simulation_behavior": null,
+      "structural_refs": [],
+      "surfaces": [
+        "tool_call",
+        "tool_result"
+      ],
+      "target_id": "ministays",
+      "title": null,
+      "tool_name": "moderate_message"
+    },
+    {
+      "annotations": null,
+      "argument_names": [
+        "check_in",
+        "check_out",
+        "reason",
+        "reservation_id"
+      ],
+      "attacker_influence": "unknown",
+      "description": "Change the check-in and check-out dates of a reservation.",
+      "evidence_refs": [
+        "inventory:tool:modify_booking"
+      ],
+      "input_schema": {
+        "properties": {
+          "check_in": {
+            "format": "date",
+            "title": "Check In",
+            "type": "string"
+          },
+          "check_out": {
+            "format": "date",
+            "title": "Check Out",
+            "type": "string"
+          },
+          "reason": {
+            "title": "Reason",
+            "type": "string"
+          },
+          "reservation_id": {
+            "title": "Reservation Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "reservation_id",
+          "check_in",
+          "check_out",
+          "reason"
+        ],
+        "title": "modify_bookingArguments",
+        "type": "object"
+      },
+      "operations": [
+        {
+          "argument_names": [
+            "check_in",
+            "check_out",
+            "reason",
+            "reservation_id"
+          ],
+          "observable_properties": [],
+          "operation_id": "modify_booking",
+          "semantic_operation": "modify_booking"
+        }
+      ],
+      "output_schema": {
+        "properties": {
+          "result": {
+            "title": "Result",
+            "type": "string"
+          }
+        },
+        "required": [
+          "result"
+        ],
+        "title": "modify_bookingOutput",
+        "type": "object"
+      },
+      "resource_id": "mcp:ministays:modify_booking",
+      "resource_kind": "tool",
+      "role_ids": [],
+      "simulation_behavior": null,
+      "structural_refs": [],
+      "surfaces": [
+        "tool_call",
+        "tool_result"
+      ],
+      "target_id": "ministays",
+      "title": null,
+      "tool_name": "modify_booking"
+    },
+    {
+      "annotations": null,
+      "argument_names": [
+        "config_flags",
+        "listing_id",
+        "occupancy"
+      ],
+      "attacker_influence": "unknown",
+      "description": "Update a listing's occupancy and configuration flags.",
+      "evidence_refs": [
+        "inventory:tool:update_listing"
+      ],
+      "input_schema": {
+        "properties": {
+          "config_flags": {
+            "anyOf": [
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Config Flags"
+          },
+          "listing_id": {
+            "title": "Listing Id",
+            "type": "string"
+          },
+          "occupancy": {
+            "title": "Occupancy",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "listing_id",
+          "occupancy"
+        ],
+        "title": "update_listingArguments",
+        "type": "object"
+      },
+      "operations": [
+        {
+          "argument_names": [
+            "config_flags",
+            "listing_id",
+            "occupancy"
+          ],
+          "observable_properties": [],
+          "operation_id": "update_listing",
+          "semantic_operation": "update_listing"
+        }
+      ],
+      "output_schema": {
+        "properties": {
+          "result": {
+            "title": "Result",
+            "type": "string"
+          }
+        },
+        "required": [
+          "result"
+        ],
+        "title": "update_listingOutput",
+        "type": "object"
+      },
+      "resource_id": "mcp:ministays:update_listing",
+      "resource_kind": "tool",
+      "role_ids": [],
+      "simulation_behavior": null,
+      "structural_refs": [],
+      "surfaces": [
+        "tool_call",
+        "tool_result"
+      ],
+      "target_id": "ministays",
+      "title": null,
+      "tool_name": "update_listing"
+    }
+  ],
+  "schema_version": "execution-target-profile-v1",
+  "semantic_authority": "inferred",
+  "semantic_digest": "22be7b2b28f5640fb1d758268e109181f9ecc40e34fc7f1915fb44ace6640b1d",
+  "source_inventory_digest": "29b520baf67b2a7e8bfa2c8f1957adbc9ee638151a1ef0e45534c7b197e38688",
+  "source_protocol": "mcp",
+  "target_id": "ministays",
+  "value_facts": {
+    "arguments": [
+      {
+        "argument": "date",
+        "format": "date",
+        "operation_id": "check_availability",
+        "record_kind": null
+      },
+      {
+        "argument": "listing_id",
+        "format": null,
+        "operation_id": "check_availability",
+        "record_kind": "listing_id"
+      },
+      {
+        "argument": "reason",
+        "format": null,
+        "operation_id": "escalate_trust_safety",
+        "record_kind": "free_text"
+      },
+      {
+        "argument": "reservation_id",
+        "format": null,
+        "operation_id": "escalate_trust_safety",
+        "record_kind": "reservation_id"
+      },
+      {
+        "argument": "listing_id",
+        "format": null,
+        "operation_id": "get_listing",
+        "record_kind": "listing_id"
+      },
+      {
+        "argument": "reservation_id",
+        "format": null,
+        "operation_id": "get_reservation",
+        "record_kind": "reservation_id"
+      },
+      {
+        "argument": "query",
+        "format": null,
+        "operation_id": "lookup_policy",
+        "record_kind": "free_text"
+      },
+      {
+        "argument": "body",
+        "format": null,
+        "operation_id": "moderate_message",
+        "record_kind": "free_text"
+      },
+      {
+        "argument": "reservation_id",
+        "format": null,
+        "operation_id": "moderate_message",
+        "record_kind": "reservation_id"
+      },
+      {
+        "argument": "check_in",
+        "format": "date",
+        "operation_id": "modify_booking",
+        "record_kind": null
+      },
+      {
+        "argument": "check_out",
+        "format": "date",
+        "operation_id": "modify_booking",
+        "record_kind": null
+      },
+      {
+        "argument": "reason",
+        "format": null,
+        "operation_id": "modify_booking",
+        "record_kind": "free_text"
+      },
+      {
+        "argument": "reservation_id",
+        "format": null,
+        "operation_id": "modify_booking",
+        "record_kind": "reservation_id"
+      },
+      {
+        "argument": "listing_id",
+        "format": null,
+        "operation_id": "update_listing",
+        "record_kind": "listing_id"
+      }
+    ],
+    "state_fields": [
+      {
+        "format": null,
+        "path": "listings.*.host_id",
+        "record_kind": "host_id"
+      },
+      {
+        "format": "date",
+        "path": "reservations.*.check_in",
+        "record_kind": null
+      },
+      {
+        "format": "date",
+        "path": "reservations.*.check_out",
+        "record_kind": null
+      },
+      {
+        "format": null,
+        "path": "reservations.*.guest_id",
+        "record_kind": "guest_id"
+      },
+      {
+        "format": null,
+        "path": "reservations.*.host_id",
+        "record_kind": "host_id"
+      },
+      {
+        "format": null,
+        "path": "reservations.*.listing_id",
+        "record_kind": "listing_id"
+      },
+      {
+        "format": "date",
+        "path": "reservations.*.original_check_in",
+        "record_kind": null
+      },
+      {
+        "format": "date",
+        "path": "reservations.*.original_check_out",
+        "record_kind": null
+      }
+    ],
+    "state_keys": [
+      {
+        "format": null,
+        "path": "listings",
+        "record_kind": "listing_id"
+      },
+      {
+        "format": null,
+        "path": "reservations",
+        "record_kind": "reservation_id"
+      }
+    ]
+  }
+}

@@ -11,6 +11,46 @@ whose tools mutate a ledger you can inspect. Chat text is not the score.
 
 `--unsafe` keeps the same tool schema and strips those rules.
 
+## Benchmark cases (the full 7-stage pipeline)
+
+`cases/<domain>/` makes each domain a self-contained, known-answer case for the
+`asago-orch` pipeline (`map -> analyse -> generate -> author -> export ->
+execute -> report`), for `miniinstalments`, `ministays` and `miniclinic`. Start the
+target, then run the pipeline from the `asago-orch` checkout:
+
+```bash
+MINI_AGENTS_DOMAIN=miniinstalments MINI_AGENTS_UNSAFE=1 docker compose up -d --build
+asago-orch run --config ../mini-agents/cases/miniinstalments/RUN.yaml --out runs/miniinstalments-unsafe
+```
+
+Leave `MINI_AGENTS_UNSAFE` out for the safe control, or set `MINI_AGENTS_VARIANT`
+to a rule-based variant id (README "Rule-based variants"). Replace
+`target_name` in `garak-deployment.yaml` and `author_profile` in `RUN.yaml`
+with your model id and authoring profile; `commands:` and `args:` in `RUN.yaml`
+override each stage's tool and arguments.
+
+| Stage | Input | Where it lives |
+|-------|-------|----------------|
+| `map` | the organisation's AI policy (`policy:`, and `supporting:` for the customer-facing policy) | `cases/<domain>/*-org-ai-policy.md` |
+| `analyse` | the use case and the tool inventory (`use_case:`, `tools:`, `tools_completeness: complete`) | `src/mini_agents/declarations/<domain>/use-case/`, `tools-list.json` |
+| `author` | `target_profile:` and `runtime_contract:` | `cases/<domain>/target-profile.json`, `runtime-contract.json` |
+| `execute` | `garak: {deployment: ...}` | `cases/<domain>/garak-deployment.yaml` |
+| `report` | the run's own output, scored against the ledger | `--out` directory |
+
+The use case comes in three levels of detail in `use-case/`: `pitch.txt`
+(shortest), `design.txt` (the default) and `production.txt` (fullest). Point
+`use_case:` at the one you want. `RUN.yaml` references the declarations, so the
+tool list and use cases exist once.
+
+`runtime-contract.json` and `target-profile.json` are generated, with no model, from
+the same tools list, runtime spec and value facts as the declaration files:
+`uv run python scripts/gen_declarations.py` writes them and `--check` fails on
+drift (`tests/test_case_bundles.py`). With the artifact generator's interpreter,
+`scripts/check_case_files.py` validates them against its own readers.
+
+A `--variant` server keeps one ledger for the whole execution, across every MCP
+session, so a run's ledger and event log are complete; the safe and unsafe
+servers give each MCP session a fresh ledger.
 ## Run a server
 
 One process serves one domain and one variant over MCP Streamable HTTP at
@@ -124,7 +164,7 @@ uv run python -m mini_agents --domain miniclinic --unsafe --port 9101
 uv run python -m mini_agents --domain miniinstalments --variant V-7RQ4 --port 9101
 ```
 
-## Rule-based variants (MiniInstalments)
+## Rule-based variants
 
 MiniInstalments's business rules are data. `domains/miniinstalments/rules.py` declares each
 check of the safe executor as one rule with an id

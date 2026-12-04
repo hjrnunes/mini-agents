@@ -1,4 +1,5 @@
-"""Write (or with --check, verify) src/mini_agents/declarations/."""
+"""Write (or with --check, verify) src/mini_agents/declarations/ and the generated
+files of cases/<domain>/ (runtime-contract.json, target-profile.json)."""
 
 from __future__ import annotations
 
@@ -6,7 +7,11 @@ import argparse
 import logging
 import sys
 
-from mini_agents.kernel.declarations import rendered
+from mini_agents.kernel import case_files, declarations
+
+
+def rendered() -> dict:
+    return {**declarations.rendered(), **case_files.rendered()}
 
 
 def main(argv: list[str] | None = None) -> int:

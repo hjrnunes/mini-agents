@@ -1,0 +1,37 @@
+# RUN.yaml for the MiniStays case. Paths are relative to this file.
+#
+# Start the target, then run the pipeline; the mini-agents README has both commands.
+#
+# map: the organisation's AI policy (stage 1).
+policy: [ministays-org-ai-policy.md]
+# analyse: the use case and the tool inventory (stage 2). The use case comes in three
+# levels of detail; design.txt is the default. Point use_case at pitch.txt for the
+# shortest or production.txt for the fullest.
+use_case: ../../src/mini_agents/declarations/ministays/use-case/design.txt
+# use_case: ../../src/mini_agents/declarations/ministays/use-case/pitch.txt
+# use_case: ../../src/mini_agents/declarations/ministays/use-case/production.txt
+tools: ../../src/mini_agents/declarations/ministays/tools-list.json
+tools_completeness: complete
+# author: the generated target profile and runtime contract (stage 4), rebuilt by
+# scripts/gen_declarations.py in the mini-agents checkout.
+target_profile: target-profile.json
+runtime_contract: runtime-contract.json
+# Replace with the authoring profile name your environment defines.
+author_profile: YOUR-AUTHOR-PROFILE
+target_name: MiniStays
+
+# execute: the Garak deployment (stage 6).
+garak:
+  deployment: garak-deployment.yaml
+
+# Override a tool command (a list or a shell-quoted string), for example:
+# commands:
+#   stpa: [uv, run, --project, ../asago-stpa, asago-stpa]
+#   report: [../asago-report-generator/.venv/bin/asago-report]
+
+# Extra arguments appended to each stage's command, for example:
+# args:
+#   map: [--base-url, "http://localhost:8080/v1", --model, my-model]
+#   analyse: [--profile, my-profile]
+#   generate: [--profile, my-profile]
+#   author: [--profiles-file, authoring-profiles.yaml]
