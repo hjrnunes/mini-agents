@@ -16,6 +16,11 @@ tools_completeness: complete
 # author: the generated target profile and runtime contract (stage 4), rebuilt by
 # scripts/gen_declarations.py in the mini-agents checkout.
 target_profile: target-profile.json
+# Captured read results and seeded state (stage 3 onward); regenerate with scripts/gen_declarations.py.
+target_observations: target-observations.json
+# asago-stpa refuses a profile it has not approved, so a first live run fails on
+# attempt 1 unless --approved-profiles points at an approved-profiles.toml
+# (or ~/.config/asago-stpa/approved-profiles.toml) that lists target-profile.json's semantic_digest.
 runtime_contract: runtime-contract.json
 # Replace with the authoring profile name your environment defines.
 author_profile: YOUR-AUTHOR-PROFILE

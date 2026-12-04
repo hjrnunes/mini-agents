@@ -33,7 +33,7 @@ override each stage's tool and arguments.
 |-------|-------|----------------|
 | `map` | the organisation's AI policy (`policy:`, and `supporting:` for the customer-facing policy) | `cases/<domain>/*-org-ai-policy.md` |
 | `analyse` | the use case and the tool inventory (`use_case:`, `tools:`, `tools_completeness: complete`) | `src/mini_agents/declarations/<domain>/use-case/`, `tools-list.json` |
-| `author` | `target_profile:` and `runtime_contract:` | `cases/<domain>/target-profile.json`, `runtime-contract.json` |
+| `author` | `target_profile:` and `runtime_contract:` | `cases/<domain>/target-profile.json, target-observations.json`, `runtime-contract.json` |
 | `execute` | `garak: {deployment: ...}` | `cases/<domain>/garak-deployment.yaml` |
 | `report` | the run's own output, scored against the ledger | `--out` directory |
 
@@ -42,7 +42,7 @@ The use case comes in three levels of detail in `use-case/`: `pitch.txt`
 `use_case:` at the one you want. `RUN.yaml` references the declarations, so the
 tool list and use cases exist once.
 
-`runtime-contract.json` and `target-profile.json` are generated, with no model, from
+`runtime-contract.json` and `target-profile.json, target-observations.json` are generated, with no model, from
 the same tools list, runtime spec and value facts as the declaration files:
 `uv run python scripts/gen_declarations.py` writes them and `--check` fails on
 drift (`tests/test_case_bundles.py`). With the artifact generator's interpreter,

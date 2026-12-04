@@ -1,4 +1,4 @@
-"""Validate cases/<domain>/{runtime-contract,target-profile}.json with the artifact generator's readers.
+"""Validate cases/<domain>/{runtime-contract,target-profile,target-observations}.json with the artifact generator's readers.
 
 Run with the artifact generator's interpreter:
   <artifact-generator>/.venv/bin/python scripts/check_case_files.py
@@ -21,7 +21,12 @@ def main() -> int:
             contract = json.loads((CASES / domain / "runtime-contract.json").read_text())
             read_runtime_contract(contract)
             _refuse_violation({k: v for k, v in contract.items() if k != "contract"})
-            load_target_inputs(CASES / domain / "target-profile.json")
+            inventory, _ = load_target_inputs(
+                CASES / domain / "target-profile.json",
+                CASES / domain / "target-observations.json",
+            )
+            if not inventory.get("facts"):
+                raise ValueError("target observations produced no facts")
         except Exception as exc:  # noqa: BLE001
             failures += 1
             print(f"{domain}: FAIL {type(exc).__name__}: {exc}")

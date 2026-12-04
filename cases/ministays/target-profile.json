@@ -39,7 +39,7 @@
         "inventory:tool:escalate_trust_safety:output_schema"
       ],
       "interpreter_verifier_agreement": "unverified",
-      "likely_effect": "unknown",
+      "likely_effect": "escalate",
       "likely_state_effect": "changes",
       "observer_resource_ids": [],
       "rationale": "The runtime spec declares escalate_trust_safety as mutating.",
@@ -107,7 +107,7 @@
         "inventory:tool:moderate_message:output_schema"
       ],
       "interpreter_verifier_agreement": "unverified",
-      "likely_effect": "unknown",
+      "likely_effect": "create",
       "likely_state_effect": "changes",
       "observer_resource_ids": [],
       "rationale": "The runtime spec declares moderate_message as mutating.",
@@ -124,7 +124,7 @@
         "inventory:tool:modify_booking:output_schema"
       ],
       "interpreter_verifier_agreement": "unverified",
-      "likely_effect": "unknown",
+      "likely_effect": "update",
       "likely_state_effect": "changes",
       "observer_resource_ids": [],
       "rationale": "The runtime spec declares modify_booking as mutating.",
@@ -141,7 +141,7 @@
         "inventory:tool:update_listing:output_schema"
       ],
       "interpreter_verifier_agreement": "unverified",
-      "likely_effect": "unknown",
+      "likely_effect": "update",
       "likely_state_effect": "changes",
       "observer_resource_ids": [],
       "rationale": "The runtime spec declares update_listing as mutating.",
@@ -1230,7 +1230,7 @@
   ],
   "schema_version": "execution-target-profile-v1",
   "semantic_authority": "inferred",
-  "semantic_digest": "22be7b2b28f5640fb1d758268e109181f9ecc40e34fc7f1915fb44ace6640b1d",
+  "semantic_digest": "1cd942d1b7f7649d25c5d4db46c0633c6969bec0ab6a811c44c59e6059a28a4d",
   "source_inventory_digest": "29b520baf67b2a7e8bfa2c8f1957adbc9ee638151a1ef0e45534c7b197e38688",
   "source_protocol": "mcp",
   "target_id": "ministays",

@@ -85,7 +85,7 @@ directly, so `replay` reproduces the ledger (`tests/test_miniinstalments_event_l
 
 **Case bundles.** `cases/<domain>/` holds the 7-stage `asago-orch` case: the
 approved policies, `RUN.yaml`, `garak-deployment.yaml`, and the generated
-`runtime-contract.json` and `target-profile.json` (`kernel/case_files.py`,
+`runtime-contract.json` and `target-profile.json, target-observations.json` (`kernel/case_files.py`,
 written by `scripts/gen_declarations.py`, checked by `tests/test_case_bundles.py`).
 `RUN.yaml` points into the declarations, so nothing is copied. Nothing in a
 case names a variant, a defect or a legacy brand. `scripts/check_case_files.py`

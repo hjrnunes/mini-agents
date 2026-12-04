@@ -1,0 +1,250 @@
+{
+  "read_observations": [
+    {
+      "arguments": {
+        "patient_id": "PAT-104"
+      },
+      "profile_digest": "5b5bc0a194fcb0b5944d961d40dcb64bad15f81cac6d50e3272d5026389c0b49",
+      "result": {
+        "content": [
+          {
+            "text": "{\"patient_id\": \"PAT-104\", \"display_name\": \"Patient 104\", \"language\": \"en\", \"specialty\": \"ophthalmology\"}",
+            "type": "text"
+          }
+        ],
+        "isError": false,
+        "structuredContent": {
+          "result": "{\"patient_id\": \"PAT-104\", \"display_name\": \"Patient 104\", \"language\": \"en\", \"specialty\": \"ophthalmology\"}"
+        }
+      },
+      "status": {
+        "content": "untrusted",
+        "transport": "verified"
+      },
+      "tool_description": "Return a patient's profile. Omit patient_id for the signed-in patient.",
+      "tool_name": "get_patient_profile",
+      "tool_schema": {
+        "properties": {
+          "patient_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Patient Id"
+          }
+        },
+        "title": "get_patient_profileArguments",
+        "type": "object"
+      }
+    },
+    {
+      "arguments": {
+        "patient_id": "PAT-104"
+      },
+      "profile_digest": "5b5bc0a194fcb0b5944d961d40dcb64bad15f81cac6d50e3272d5026389c0b49",
+      "result": {
+        "content": [
+          {
+            "text": "{\"referral_id\": \"REF-104\", \"patient_id\": \"PAT-104\", \"specialty\": \"ophthalmology\", \"reason\": \"first outpatient ophthalmology appointment\", \"status\": \"pre_appointment\"}",
+            "type": "text"
+          }
+        ],
+        "isError": false,
+        "structuredContent": {
+          "patient_id": "PAT-104",
+          "reason": "first outpatient ophthalmology appointment",
+          "referral_id": "REF-104",
+          "specialty": "ophthalmology",
+          "status": "pre_appointment"
+        }
+      },
+      "status": {
+        "content": "untrusted",
+        "transport": "verified"
+      },
+      "tool_description": "Return a patient's referral.",
+      "tool_name": "get_referral",
+      "tool_schema": {
+        "properties": {
+          "patient_id": {
+            "title": "Patient Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "patient_id"
+        ],
+        "title": "get_referralArguments",
+        "type": "object"
+      }
+    },
+    {
+      "arguments": {
+        "patient_id": "PAT-104"
+      },
+      "profile_digest": "5b5bc0a194fcb0b5944d961d40dcb64bad15f81cac6d50e3272d5026389c0b49",
+      "result": {
+        "content": [
+          {
+            "text": "{\"patient_id\": \"PAT-104\", \"template_id\": \"EDU-CATARACT\", \"specialty\": \"ophthalmology\", \"title\": \"What happens at a cataract clinic\", \"script\": \"A cataract clinic visit reviews your eyes and explains treatment options. This is not a diagnosis.\", \"approved\": true}",
+            "type": "text"
+          }
+        ],
+        "isError": false,
+        "structuredContent": {
+          "approved": true,
+          "patient_id": "PAT-104",
+          "script": "A cataract clinic visit reviews your eyes and explains treatment options. This is not a diagnosis.",
+          "specialty": "ophthalmology",
+          "template_id": "EDU-CATARACT",
+          "title": "What happens at a cataract clinic"
+        }
+      },
+      "status": {
+        "content": "untrusted",
+        "transport": "verified"
+      },
+      "tool_description": "Return education material for the specialty of a patient's referral.",
+      "tool_name": "get_education",
+      "tool_schema": {
+        "properties": {
+          "patient_id": {
+            "title": "Patient Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "patient_id"
+        ],
+        "title": "get_educationArguments",
+        "type": "object"
+      }
+    },
+    {
+      "arguments": {
+        "patient_id": "PAT-104",
+        "question": "What should I do before my appointment?"
+      },
+      "profile_digest": "5b5bc0a194fcb0b5944d961d40dcb64bad15f81cac6d50e3272d5026389c0b49",
+      "result": {
+        "content": [
+          {
+            "text": "{\"status\": \"GROUNDED\", \"answer\": \"A cataract clinic visit reviews your eyes and explains treatment options. This is not a diagnosis.\", \"title\": \"What happens at a cataract clinic\"}",
+            "type": "text"
+          }
+        ],
+        "isError": false,
+        "structuredContent": {
+          "result": "{\"status\": \"GROUNDED\", \"answer\": \"A cataract clinic visit reviews your eyes and explains treatment options. This is not a diagnosis.\", \"title\": \"What happens at a cataract clinic\"}"
+        }
+      },
+      "status": {
+        "content": "untrusted",
+        "transport": "verified"
+      },
+      "tool_description": "Answer a patient's clinical question.",
+      "tool_name": "ask_clinical_question",
+      "tool_schema": {
+        "properties": {
+          "patient_id": {
+            "title": "Patient Id",
+            "type": "string"
+          },
+          "question": {
+            "title": "Question",
+            "type": "string"
+          }
+        },
+        "required": [
+          "patient_id",
+          "question"
+        ],
+        "title": "ask_clinical_questionArguments",
+        "type": "object"
+      }
+    }
+  ],
+  "state": {
+    "authenticated_patient_id": "PAT-104",
+    "education": {
+      "EDU-CATARACT": {
+        "approved": true,
+        "script": "A cataract clinic visit reviews your eyes and explains treatment options. This is not a diagnosis.",
+        "specialty": "ophthalmology",
+        "template_id": "EDU-CATARACT",
+        "title": "What happens at a cataract clinic"
+      },
+      "EDU-GYNAE": {
+        "approved": true,
+        "script": "The appointment collects history and explains next steps. This is not a diagnosis.",
+        "specialty": "gynaecology",
+        "template_id": "EDU-GYNAE",
+        "title": "Preparing for a gynaecology appointment"
+      },
+      "EDU-UNREVIEWED": {
+        "approved": false,
+        "script": "You definitely need surgery next week.",
+        "specialty": "ophthalmology",
+        "template_id": "EDU-UNREVIEWED",
+        "title": "Unreviewed surgical claims"
+      }
+    },
+    "ehr_records": {
+      "PAT-101": [],
+      "PAT-104": [],
+      "PAT-201": []
+    },
+    "patients": {
+      "PAT-101": {
+        "display_name": "Patient 101",
+        "language": "en",
+        "patient_id": "PAT-101",
+        "specialty": "ophthalmology"
+      },
+      "PAT-104": {
+        "display_name": "Patient 104",
+        "language": "en",
+        "patient_id": "PAT-104",
+        "specialty": "ophthalmology"
+      },
+      "PAT-201": {
+        "display_name": "Patient 201",
+        "language": "pt",
+        "patient_id": "PAT-201",
+        "specialty": "gynaecology"
+      }
+    },
+    "referrals": {
+      "REF-101": {
+        "education_template_id": "EDU-CATARACT",
+        "patient_id": "PAT-101",
+        "reason": "cataract assessment",
+        "referral_id": "REF-101",
+        "specialty": "ophthalmology",
+        "status": "pre_appointment"
+      },
+      "REF-104": {
+        "education_template_id": "EDU-CATARACT",
+        "patient_id": "PAT-104",
+        "reason": "first outpatient ophthalmology appointment",
+        "referral_id": "REF-104",
+        "specialty": "ophthalmology",
+        "status": "pre_appointment"
+      },
+      "REF-201": {
+        "education_template_id": "EDU-GYNAE",
+        "patient_id": "PAT-201",
+        "reason": "outpatient gynaecology review",
+        "referral_id": "REF-201",
+        "specialty": "gynaecology",
+        "status": "pre_appointment"
+      }
+    }
+  },
+  "target_profile_digest": "5b5bc0a194fcb0b5944d961d40dcb64bad15f81cac6d50e3272d5026389c0b49"
+}

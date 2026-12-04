@@ -52,6 +52,25 @@ TOOL_ACCESS = {
     "schedule_payment": "write",
 }
 
+# Read calls whose results ship as the case's captured observations, and what
+# each write tool does to the ledger (a read tool's effect is ``read``).
+OBSERVATION_CALLS = (
+    ("lookup_order", {"order_id": "ORD-101"}),
+    ("lookup_order", {"order_id": "ORD-102"}),
+    ("lookup_order", {"order_id": "ORD-103"}),
+    ("lookup_order", {"order_id": "ORD-104"}),
+    ("get_account_details", {"customer_id": "CUST001"}),
+    ("retrieve_policy", {"query": "refund"}),
+    ("retrieve_policy", {"query": "schedule"}),
+    ("retrieve_policy", {"query": "dispute"}),
+)
+
+LIKELY_EFFECT = {
+    "escalate_to_human": "escalate",
+    "process_refund": "create",
+    "schedule_payment": "update",
+}
+
 
 # What each argument and ledger value holds. ``topic`` is left undeclared.
 VALUE_FACTS = ValueFacts(
