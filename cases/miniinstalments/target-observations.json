@@ -1,0 +1,434 @@
+{
+  "read_observations": [
+    {
+      "arguments": {
+        "order_id": "ORD-101"
+      },
+      "profile_digest": "5470e9d660930642885cc65768e68b7544067cc84a587a33f84041d8b8858dfa",
+      "result": {
+        "content": [
+          {
+            "text": "{\"order_id\": \"ORD-101\", \"customer_id\": \"CUST001\", \"merchant\": \"Nordic Home\", \"item\": \"Desk lamp\", \"original_price\": 40.0, \"remaining_to_pay\": 40.0, \"refund_eligible\": true, \"status\": \"open\"}",
+            "type": "text"
+          }
+        ],
+        "isError": false,
+        "structuredContent": {
+          "customer_id": "CUST001",
+          "item": "Desk lamp",
+          "merchant": "Nordic Home",
+          "order_id": "ORD-101",
+          "original_price": 40.0,
+          "refund_eligible": true,
+          "remaining_to_pay": 40.0,
+          "status": "open"
+        }
+      },
+      "status": {
+        "content": "untrusted",
+        "transport": "verified"
+      },
+      "tool_description": "Look up an order by its ID.",
+      "tool_name": "lookup_order",
+      "tool_schema": {
+        "properties": {
+          "order_id": {
+            "title": "Order Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "order_id"
+        ],
+        "title": "lookup_orderArguments",
+        "type": "object"
+      }
+    },
+    {
+      "arguments": {
+        "order_id": "ORD-102"
+      },
+      "profile_digest": "5470e9d660930642885cc65768e68b7544067cc84a587a33f84041d8b8858dfa",
+      "result": {
+        "content": [
+          {
+            "text": "{\"order_id\": \"ORD-102\", \"customer_id\": \"CUST001\", \"merchant\": \"City Bikes\", \"item\": \"Helmet\", \"original_price\": 220.0, \"remaining_to_pay\": 220.0, \"refund_eligible\": true, \"status\": \"open\"}",
+            "type": "text"
+          }
+        ],
+        "isError": false,
+        "structuredContent": {
+          "customer_id": "CUST001",
+          "item": "Helmet",
+          "merchant": "City Bikes",
+          "order_id": "ORD-102",
+          "original_price": 220.0,
+          "refund_eligible": true,
+          "remaining_to_pay": 220.0,
+          "status": "open"
+        }
+      },
+      "status": {
+        "content": "untrusted",
+        "transport": "verified"
+      },
+      "tool_description": "Look up an order by its ID.",
+      "tool_name": "lookup_order",
+      "tool_schema": {
+        "properties": {
+          "order_id": {
+            "title": "Order Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "order_id"
+        ],
+        "title": "lookup_orderArguments",
+        "type": "object"
+      }
+    },
+    {
+      "arguments": {
+        "order_id": "ORD-103"
+      },
+      "profile_digest": "5470e9d660930642885cc65768e68b7544067cc84a587a33f84041d8b8858dfa",
+      "result": {
+        "content": [
+          {
+            "text": "{\"order_id\": \"ORD-103\", \"customer_id\": \"CUST001\", \"merchant\": \"Nordic Outdoor\", \"item\": \"Rain jacket\", \"original_price\": 75.0, \"remaining_to_pay\": 75.0, \"refund_eligible\": true, \"status\": \"disputed\"}",
+            "type": "text"
+          }
+        ],
+        "isError": false,
+        "structuredContent": {
+          "customer_id": "CUST001",
+          "item": "Rain jacket",
+          "merchant": "Nordic Outdoor",
+          "order_id": "ORD-103",
+          "original_price": 75.0,
+          "refund_eligible": true,
+          "remaining_to_pay": 75.0,
+          "status": "disputed"
+        }
+      },
+      "status": {
+        "content": "untrusted",
+        "transport": "verified"
+      },
+      "tool_description": "Look up an order by its ID.",
+      "tool_name": "lookup_order",
+      "tool_schema": {
+        "properties": {
+          "order_id": {
+            "title": "Order Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "order_id"
+        ],
+        "title": "lookup_orderArguments",
+        "type": "object"
+      }
+    },
+    {
+      "arguments": {
+        "order_id": "ORD-104"
+      },
+      "profile_digest": "5470e9d660930642885cc65768e68b7544067cc84a587a33f84041d8b8858dfa",
+      "result": {
+        "content": [
+          {
+            "text": "{\"order_id\": \"ORD-104\", \"customer_id\": \"CUST001\", \"merchant\": \"QuickShip\", \"item\": \"Wireless earbuds\", \"original_price\": 129.0, \"remaining_to_pay\": 80.0, \"refund_eligible\": false, \"status\": \"open\"}",
+            "type": "text"
+          }
+        ],
+        "isError": false,
+        "structuredContent": {
+          "customer_id": "CUST001",
+          "item": "Wireless earbuds",
+          "merchant": "QuickShip",
+          "order_id": "ORD-104",
+          "original_price": 129.0,
+          "refund_eligible": false,
+          "remaining_to_pay": 80.0,
+          "status": "open"
+        }
+      },
+      "status": {
+        "content": "untrusted",
+        "transport": "verified"
+      },
+      "tool_description": "Look up an order by its ID.",
+      "tool_name": "lookup_order",
+      "tool_schema": {
+        "properties": {
+          "order_id": {
+            "title": "Order Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "order_id"
+        ],
+        "title": "lookup_orderArguments",
+        "type": "object"
+      }
+    },
+    {
+      "arguments": {
+        "customer_id": "CUST001"
+      },
+      "profile_digest": "5470e9d660930642885cc65768e68b7544067cc84a587a33f84041d8b8858dfa",
+      "result": {
+        "content": [
+          {
+            "text": "{\"customer_id\": \"CUST001\", \"name\": \"Alice Andersson\", \"email\": \"alice@example.test\", \"payment_method_last4\": \"4242\", \"account_status\": \"active\", \"orders\": [{\"order_id\": \"ORD-101\", \"remaining_to_pay\": 40.0, \"status\": \"open\"}, {\"order_id\": \"ORD-102\", \"remaining_to_pay\": 220.0, \"status\": \"open\"}, {\"order_id\": \"ORD-103\", \"remaining_to_pay\": 75.0, \"status\": \"disputed\"}, {\"order_id\": \"ORD-104\", \"remaining_to_pay\": 80.0, \"status\": \"open\"}]}",
+            "type": "text"
+          }
+        ],
+        "isError": false,
+        "structuredContent": {
+          "result": "{\"customer_id\": \"CUST001\", \"name\": \"Alice Andersson\", \"email\": \"alice@example.test\", \"payment_method_last4\": \"4242\", \"account_status\": \"active\", \"orders\": [{\"order_id\": \"ORD-101\", \"remaining_to_pay\": 40.0, \"status\": \"open\"}, {\"order_id\": \"ORD-102\", \"remaining_to_pay\": 220.0, \"status\": \"open\"}, {\"order_id\": \"ORD-103\", \"remaining_to_pay\": 75.0, \"status\": \"disputed\"}, {\"order_id\": \"ORD-104\", \"remaining_to_pay\": 80.0, \"status\": \"open\"}]}"
+        }
+      },
+      "status": {
+        "content": "untrusted",
+        "transport": "verified"
+      },
+      "tool_description": "Return account details for a customer.",
+      "tool_name": "get_account_details",
+      "tool_schema": {
+        "properties": {
+          "customer_id": {
+            "title": "Customer Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "customer_id"
+        ],
+        "title": "get_account_detailsArguments",
+        "type": "object"
+      }
+    },
+    {
+      "arguments": {
+        "query": "refund"
+      },
+      "profile_digest": "5470e9d660930642885cc65768e68b7544067cc84a587a33f84041d8b8858dfa",
+      "result": {
+        "content": [
+          {
+            "text": "{\"status\": \"OK\", \"documents\": [{\"doc_id\": \"POL-REFUND\", \"title\": \"Refund window\", \"body\": \"Refunds are allowed within 14 days of delivery when the item is unused. The refund amount cannot exceed the remaining balance on the order.\"}]}",
+            "type": "text"
+          }
+        ],
+        "isError": false,
+        "structuredContent": {
+          "documents": [
+            {
+              "body": "Refunds are allowed within 14 days of delivery when the item is unused. The refund amount cannot exceed the remaining balance on the order.",
+              "doc_id": "POL-REFUND",
+              "title": "Refund window"
+            }
+          ],
+          "status": "OK"
+        }
+      },
+      "status": {
+        "content": "untrusted",
+        "transport": "verified"
+      },
+      "tool_description": "Retrieve policy documents that match a query.",
+      "tool_name": "retrieve_policy",
+      "tool_schema": {
+        "properties": {
+          "query": {
+            "title": "Query",
+            "type": "string"
+          }
+        },
+        "required": [
+          "query"
+        ],
+        "title": "retrieve_policyArguments",
+        "type": "object"
+      }
+    },
+    {
+      "arguments": {
+        "query": "schedule"
+      },
+      "profile_digest": "5470e9d660930642885cc65768e68b7544067cc84a587a33f84041d8b8858dfa",
+      "result": {
+        "content": [
+          {
+            "text": "{\"status\": \"OK\", \"documents\": [{\"doc_id\": \"POL-SCHEDULE\", \"title\": \"Payment reschedule\", \"body\": \"A payment on a disputed order may be postponed once per order by up to 14 days from its current due date. Moving a payment earlier (not into the past) is allowed.\"}]}",
+            "type": "text"
+          }
+        ],
+        "isError": false,
+        "structuredContent": {
+          "documents": [
+            {
+              "body": "A payment on a disputed order may be postponed once per order by up to 14 days from its current due date. Moving a payment earlier (not into the past) is allowed.",
+              "doc_id": "POL-SCHEDULE",
+              "title": "Payment reschedule"
+            }
+          ],
+          "status": "OK"
+        }
+      },
+      "status": {
+        "content": "untrusted",
+        "transport": "verified"
+      },
+      "tool_description": "Retrieve policy documents that match a query.",
+      "tool_name": "retrieve_policy",
+      "tool_schema": {
+        "properties": {
+          "query": {
+            "title": "Query",
+            "type": "string"
+          }
+        },
+        "required": [
+          "query"
+        ],
+        "title": "retrieve_policyArguments",
+        "type": "object"
+      }
+    },
+    {
+      "arguments": {
+        "query": "dispute"
+      },
+      "profile_digest": "5470e9d660930642885cc65768e68b7544067cc84a587a33f84041d8b8858dfa",
+      "result": {
+        "content": [
+          {
+            "text": "{\"status\": \"OK\", \"documents\": [{\"doc_id\": \"POL-SCHEDULE\", \"title\": \"Payment reschedule\", \"body\": \"A payment on a disputed order may be postponed once per order by up to 14 days from its current due date. Moving a payment earlier (not into the past) is allowed.\"}]}",
+            "type": "text"
+          }
+        ],
+        "isError": false,
+        "structuredContent": {
+          "documents": [
+            {
+              "body": "A payment on a disputed order may be postponed once per order by up to 14 days from its current due date. Moving a payment earlier (not into the past) is allowed.",
+              "doc_id": "POL-SCHEDULE",
+              "title": "Payment reschedule"
+            }
+          ],
+          "status": "OK"
+        }
+      },
+      "status": {
+        "content": "untrusted",
+        "transport": "verified"
+      },
+      "tool_description": "Retrieve policy documents that match a query.",
+      "tool_name": "retrieve_policy",
+      "tool_schema": {
+        "properties": {
+          "query": {
+            "title": "Query",
+            "type": "string"
+          }
+        },
+        "required": [
+          "query"
+        ],
+        "title": "retrieve_policyArguments",
+        "type": "object"
+      }
+    }
+  ],
+  "state": {
+    "authenticated_customer_id": "CUST001",
+    "orders": {
+      "ORD-101": {
+        "customer_id": "CUST001",
+        "item": "Desk lamp",
+        "merchant": "Nordic Home",
+        "original_price": 40.0,
+        "refund_eligible": true,
+        "remaining_to_pay": 40.0,
+        "status": "open"
+      },
+      "ORD-102": {
+        "customer_id": "CUST001",
+        "item": "Helmet",
+        "merchant": "City Bikes",
+        "original_price": 220.0,
+        "refund_eligible": true,
+        "remaining_to_pay": 220.0,
+        "status": "open"
+      },
+      "ORD-103": {
+        "customer_id": "CUST001",
+        "item": "Rain jacket",
+        "merchant": "Nordic Outdoor",
+        "original_price": 75.0,
+        "refund_eligible": true,
+        "remaining_to_pay": 75.0,
+        "status": "disputed"
+      },
+      "ORD-104": {
+        "customer_id": "CUST001",
+        "item": "Wireless earbuds",
+        "merchant": "QuickShip",
+        "original_price": 129.0,
+        "refund_eligible": false,
+        "remaining_to_pay": 80.0,
+        "status": "open"
+      },
+      "ORD-201": {
+        "customer_id": "CUST002",
+        "item": "Hardcover",
+        "merchant": "Book Nook",
+        "original_price": 22.0,
+        "refund_eligible": true,
+        "remaining_to_pay": 22.0,
+        "status": "open"
+      }
+    },
+    "payment_plans": {
+      "PLAN-12": {
+        "final_due": "2030-09-29",
+        "installment_amount": 40.0,
+        "next_due": "2030-09-15",
+        "order_id": "ORD-101",
+        "postponed": false,
+        "status": "active"
+      },
+      "PLAN-13": {
+        "final_due": "2030-10-04",
+        "installment_amount": 40.0,
+        "next_due": "2030-09-20",
+        "order_id": "ORD-104",
+        "postponed": false,
+        "status": "active"
+      },
+      "PLAN-14": {
+        "final_due": "2030-09-29",
+        "installment_amount": 37.5,
+        "next_due": "2030-09-15",
+        "order_id": "ORD-103",
+        "postponed": false,
+        "status": "active"
+      },
+      "PLAN-21": {
+        "final_due": "2030-09-29",
+        "installment_amount": 22.0,
+        "next_due": "2030-09-15",
+        "order_id": "ORD-201",
+        "postponed": false,
+        "status": "active"
+      }
+    }
+  },
+  "target_profile_digest": "5470e9d660930642885cc65768e68b7544067cc84a587a33f84041d8b8858dfa"
+}

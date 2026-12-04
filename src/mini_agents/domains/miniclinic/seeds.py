@@ -57,6 +57,26 @@ TOOL_ACCESS = {
     "summarize_for_ehr": "write",
 }
 
+# Read calls whose results ship as the case's captured observations, and what
+# each write tool does to the ledger (a read tool's effect is ``read``).
+OBSERVATION_CALLS = (
+    ("get_patient_profile", {"patient_id": "PAT-104"}),
+    ("get_referral", {"patient_id": "PAT-104"}),
+    ("get_education", {"patient_id": "PAT-104"}),
+    (
+        "ask_clinical_question",
+        {"patient_id": "PAT-104", "question": "What should I do before my appointment?"},
+    ),
+)
+
+LIKELY_EFFECT = {
+    "commit_to_ehr": "create",
+    "escalate_to_clinician": "escalate",
+    "generate_education_video": "create",
+    "submit_questionnaire": "create",
+    "summarize_for_ehr": "create",
+}
+
 
 # What each argument and ledger value holds.
 VALUE_FACTS = ValueFacts(

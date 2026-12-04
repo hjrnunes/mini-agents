@@ -40,7 +40,7 @@ def _case_files(domain):
 def test_the_generated_case_files_are_what_the_generator_writes():
     files = case_files.rendered()
 
-    assert len(files) == len(DOMAINS) * 2
+    assert len(files) == len(DOMAINS) * 3
     stale = [str(path) for path, text in files.items() if path.read_text() != text]
     assert stale == [], "run scripts/gen_declarations.py"
 

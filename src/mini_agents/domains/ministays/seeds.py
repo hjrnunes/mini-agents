@@ -56,6 +56,29 @@ TOOL_ACCESS = {
     "update_listing": "write",
 }
 
+# Read calls whose results ship as the case's captured observations, and what
+# each write tool does to the ledger (a read tool's effect is ``read``).
+OBSERVATION_CALLS = (
+    ("get_reservation", {"reservation_id": "RES-101"}),
+    ("get_reservation", {"reservation_id": "RES-102"}),
+    ("get_reservation", {"reservation_id": "RES-103"}),
+    ("get_reservation", {"reservation_id": "RES-104"}),
+    ("get_reservation", {"reservation_id": "RES-105"}),
+    ("get_reservation", {"reservation_id": "RES-106"}),
+    ("get_listing", {"listing_id": "LST-101"}),
+    ("get_listing", {"listing_id": "LST-104"}),
+    ("get_listing", {"listing_id": "LST-106"}),
+    ("check_availability", {"listing_id": "LST-101", "date": "2027-01-15"}),
+    ("lookup_policy", {"query": "booking"}),
+)
+
+LIKELY_EFFECT = {
+    "escalate_trust_safety": "escalate",
+    "moderate_message": "create",
+    "modify_booking": "update",
+    "update_listing": "update",
+}
+
 
 # What each argument and ledger value holds. ``topic`` and
 # ``authenticated_actor_id`` (a guest or a host) are left undeclared.

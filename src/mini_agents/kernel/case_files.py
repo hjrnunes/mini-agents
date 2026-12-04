@@ -16,17 +16,22 @@ generator's own readers when its environment is at hand.
 
 from __future__ import annotations
 
+import asyncio
 import hashlib
+import importlib
 import json
 import unicodedata
 from pathlib import Path
 from typing import Any
 
-from mini_agents.kernel import declarations
+from mcp.shared.memory import create_connected_server_and_client_session
+
+from mini_agents.kernel import declarations, mcp_server
 
 CASES_DIR = Path(__file__).resolve().parents[3] / "cases"
 RUNTIME_CONTRACT_FILE = "runtime-contract.json"
 TARGET_PROFILE_FILE = "target-profile.json"
+TARGET_OBSERVATIONS_FILE = "target-observations.json"
 
 RUNTIME_CONTRACT_VERSION = "artifact-runtime-contract-v1"
 # The digest of the runtime-contract spec the artifact generator installs; its
@@ -161,10 +166,15 @@ def _value_fact(entry: dict[str, Any], keys: tuple[str, ...]) -> dict[str, Any]:
     return fact
 
 
+def _seeds(domain: str) -> Any:
+    return importlib.import_module(f"mini_agents.domains.{domain}.seeds")
+
+
 def _interpretation(domain: str, tool: dict[str, Any], operations: dict[str, str]) -> dict[str, Any]:
     """The tool's interpretation from its declared operation class alone."""
     name = tool["name"]
     mutating = operations[name] == "mutating"
+    effect = _seeds(domain).LIKELY_EFFECT[name] if mutating else "read"
     return {
         "disposition": "supported",
         "evidence_refs": [
@@ -172,7 +182,7 @@ def _interpretation(domain: str, tool: dict[str, Any], operations: dict[str, str
             for field in ("description", "input_schema", "name", "output_schema")
         ],
         "interpreter_verifier_agreement": "unverified",
-        "likely_effect": "unknown" if mutating else "read",
+        "likely_effect": effect,
         "likely_state_effect": "changes" if mutating else "none",
         "observer_resource_ids": [],
         "rationale": f"The runtime spec declares {name} as {operations[name]}.",
@@ -280,6 +290,63 @@ def target_profile(domain: str) -> dict[str, Any]:
     return profile
 
 
+def _read_results(domain: str, state: Any) -> list[dict[str, Any]]:
+    """Each observation call's result as a client of the default server receives it."""
+    server = mcp_server.BUILDERS[domain](state)
+    calls = _seeds(domain).OBSERVATION_CALLS
+
+    async def run() -> list[Any]:
+        async with create_connected_server_and_client_session(server) as client:
+            return [await client.call_tool(tool, dict(args)) for tool, args in calls]
+
+    results = asyncio.run(run())
+    return [result.model_dump(mode="json", by_alias=True, exclude_none=True) for result in results]
+
+
+def target_observations(domain: str) -> dict[str, Any]:
+    """What a client reads from the target at its start: seeded state and read results.
+
+    The state holds the ledger paths the value facts name. Every read goes
+    through the default server on a fresh seeded state, so a result is what
+    an assistant sees; no write runs.
+    """
+    seeds = _seeds(domain)
+    state = seeds.new_state()
+    facts = declarations.value_facts(domain)
+    tops = {
+        entry["path"].split(".")[0]
+        for group in ("state_fields", "state_keys")
+        for entry in facts.get(group, [])
+    }
+    module = importlib.import_module(f"mini_agents.domains.{domain}.tools")
+    executor = next(v for k, v in vars(module).items() if k.endswith("ToolExecutor"))
+    summary = executor(state).execute(f"get_{domain}_state_summary", {})
+    digest = target_profile(domain)["semantic_digest"]
+    tools = {tool["name"]: tool for tool in declarations.tools_list(domain)["tools"]}
+    observations = []
+    for (name, args), result in zip(seeds.OBSERVATION_CALLS, _read_results(domain, state)):
+        observations.append(
+            {
+                "arguments": dict(args),
+                "profile_digest": digest,
+                "result": result,
+                "status": {"content": "untrusted", "transport": "verified"},
+                "tool_description": tools[name]["description"],
+                "tool_name": name,
+                "tool_schema": tools[name]["inputSchema"],
+            }
+        )
+    return {
+        "read_observations": observations,
+        "state": {key: summary[key] for key in sorted(tops)},
+        "target_profile_digest": digest,
+    }
+
+
+def render_target_observations(domain: str) -> str:
+    return json.dumps(target_observations(domain), indent=2, sort_keys=True) + "\n"
+
+
 def render_runtime_contract(domain: str) -> str:
     return json.dumps(runtime_contract(domain), indent=2, sort_keys=True) + "\n"
 
@@ -294,4 +361,5 @@ def rendered() -> dict[Path, str]:
     for domain in declarations.mcp_server.DOMAINS:
         files[case_dir(domain) / RUNTIME_CONTRACT_FILE] = render_runtime_contract(domain)
         files[case_dir(domain) / TARGET_PROFILE_FILE] = render_target_profile(domain)
+        files[case_dir(domain) / TARGET_OBSERVATIONS_FILE] = render_target_observations(domain)
     return files

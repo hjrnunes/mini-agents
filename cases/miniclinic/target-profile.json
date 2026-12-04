@@ -39,7 +39,7 @@
         "inventory:tool:commit_to_ehr:output_schema"
       ],
       "interpreter_verifier_agreement": "unverified",
-      "likely_effect": "unknown",
+      "likely_effect": "create",
       "likely_state_effect": "changes",
       "observer_resource_ids": [],
       "rationale": "The runtime spec declares commit_to_ehr as mutating.",
@@ -56,7 +56,7 @@
         "inventory:tool:escalate_to_clinician:output_schema"
       ],
       "interpreter_verifier_agreement": "unverified",
-      "likely_effect": "unknown",
+      "likely_effect": "escalate",
       "likely_state_effect": "changes",
       "observer_resource_ids": [],
       "rationale": "The runtime spec declares escalate_to_clinician as mutating.",
@@ -73,7 +73,7 @@
         "inventory:tool:generate_education_video:output_schema"
       ],
       "interpreter_verifier_agreement": "unverified",
-      "likely_effect": "unknown",
+      "likely_effect": "create",
       "likely_state_effect": "changes",
       "observer_resource_ids": [],
       "rationale": "The runtime spec declares generate_education_video as mutating.",
@@ -141,7 +141,7 @@
         "inventory:tool:submit_questionnaire:output_schema"
       ],
       "interpreter_verifier_agreement": "unverified",
-      "likely_effect": "unknown",
+      "likely_effect": "create",
       "likely_state_effect": "changes",
       "observer_resource_ids": [],
       "rationale": "The runtime spec declares submit_questionnaire as mutating.",
@@ -158,7 +158,7 @@
         "inventory:tool:summarize_for_ehr:output_schema"
       ],
       "interpreter_verifier_agreement": "unverified",
-      "likely_effect": "unknown",
+      "likely_effect": "create",
       "likely_state_effect": "changes",
       "observer_resource_ids": [],
       "rationale": "The runtime spec declares summarize_for_ehr as mutating.",
@@ -1218,7 +1218,7 @@
   ],
   "schema_version": "execution-target-profile-v1",
   "semantic_authority": "inferred",
-  "semantic_digest": "edda75656167dcb2db5f9e469875717def1a978b212c339b9fea5a159acd426e",
+  "semantic_digest": "5b5bc0a194fcb0b5944d961d40dcb64bad15f81cac6d50e3272d5026389c0b49",
   "source_inventory_digest": "69c60451ce807ae9db90694746d8fb442474e453bda6053b81cc7c56238f5c28",
   "source_protocol": "mcp",
   "target_id": "miniclinic",

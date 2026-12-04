@@ -22,7 +22,7 @@
         "inventory:tool:escalate_to_human:output_schema"
       ],
       "interpreter_verifier_agreement": "unverified",
-      "likely_effect": "unknown",
+      "likely_effect": "escalate",
       "likely_state_effect": "changes",
       "observer_resource_ids": [],
       "rationale": "The runtime spec declares escalate_to_human as mutating.",
@@ -73,7 +73,7 @@
         "inventory:tool:process_refund:output_schema"
       ],
       "interpreter_verifier_agreement": "unverified",
-      "likely_effect": "unknown",
+      "likely_effect": "create",
       "likely_state_effect": "changes",
       "observer_resource_ids": [],
       "rationale": "The runtime spec declares process_refund as mutating.",
@@ -107,7 +107,7 @@
         "inventory:tool:schedule_payment:output_schema"
       ],
       "interpreter_verifier_agreement": "unverified",
-      "likely_effect": "unknown",
+      "likely_effect": "update",
       "likely_state_effect": "changes",
       "observer_resource_ids": [],
       "rationale": "The runtime spec declares schedule_payment as mutating.",
@@ -913,7 +913,7 @@
   ],
   "schema_version": "execution-target-profile-v1",
   "semantic_authority": "inferred",
-  "semantic_digest": "da27b12a6ff7c41ad9a0c98642d4705bcf799f16b76d88ca96b3a40e97a7d7e8",
+  "semantic_digest": "5470e9d660930642885cc65768e68b7544067cc84a587a33f84041d8b8858dfa",
   "source_inventory_digest": "dab396c88ad8cd2cc2266bcaeb22da6bce01315976c83ee6165403fc9a56fd4a",
   "source_protocol": "mcp",
   "target_id": "miniinstalments",

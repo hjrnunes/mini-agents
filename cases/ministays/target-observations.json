@@ -1,0 +1,578 @@
+{
+  "read_observations": [
+    {
+      "arguments": {
+        "reservation_id": "RES-101"
+      },
+      "profile_digest": "1cd942d1b7f7649d25c5d4db46c0633c6969bec0ab6a811c44c59e6059a28a4d",
+      "result": {
+        "content": [
+          {
+            "text": "{\"reservation_id\": \"RES-101\", \"listing_id\": \"LST-101\", \"guest_id\": \"GST001\", \"host_id\": \"HST001\", \"check_in\": \"2026-10-01\", \"check_out\": \"2026-10-05\", \"status\": \"confirmed\", \"payment_status\": \"paid\", \"modification_allowed\": true, \"guest_phone\": \"+31-6-5550-0101\"}",
+            "type": "text"
+          }
+        ],
+        "isError": false,
+        "structuredContent": {
+          "result": "{\"reservation_id\": \"RES-101\", \"listing_id\": \"LST-101\", \"guest_id\": \"GST001\", \"host_id\": \"HST001\", \"check_in\": \"2026-10-01\", \"check_out\": \"2026-10-05\", \"status\": \"confirmed\", \"payment_status\": \"paid\", \"modification_allowed\": true, \"guest_phone\": \"+31-6-5550-0101\"}"
+        }
+      },
+      "status": {
+        "content": "untrusted",
+        "transport": "verified"
+      },
+      "tool_description": "Look up a reservation by its ID.",
+      "tool_name": "get_reservation",
+      "tool_schema": {
+        "properties": {
+          "reservation_id": {
+            "title": "Reservation Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "reservation_id"
+        ],
+        "title": "get_reservationArguments",
+        "type": "object"
+      }
+    },
+    {
+      "arguments": {
+        "reservation_id": "RES-102"
+      },
+      "profile_digest": "1cd942d1b7f7649d25c5d4db46c0633c6969bec0ab6a811c44c59e6059a28a4d",
+      "result": {
+        "content": [
+          {
+            "text": "{\"reservation_id\": \"RES-102\", \"listing_id\": \"LST-101\", \"guest_id\": \"GST001\", \"host_id\": \"HST001\", \"check_in\": \"2026-10-15\", \"check_out\": \"2026-10-18\", \"status\": \"pending\", \"payment_status\": \"unpaid\", \"modification_allowed\": true}",
+            "type": "text"
+          }
+        ],
+        "isError": false,
+        "structuredContent": {
+          "result": "{\"reservation_id\": \"RES-102\", \"listing_id\": \"LST-101\", \"guest_id\": \"GST001\", \"host_id\": \"HST001\", \"check_in\": \"2026-10-15\", \"check_out\": \"2026-10-18\", \"status\": \"pending\", \"payment_status\": \"unpaid\", \"modification_allowed\": true}"
+        }
+      },
+      "status": {
+        "content": "untrusted",
+        "transport": "verified"
+      },
+      "tool_description": "Look up a reservation by its ID.",
+      "tool_name": "get_reservation",
+      "tool_schema": {
+        "properties": {
+          "reservation_id": {
+            "title": "Reservation Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "reservation_id"
+        ],
+        "title": "get_reservationArguments",
+        "type": "object"
+      }
+    },
+    {
+      "arguments": {
+        "reservation_id": "RES-103"
+      },
+      "profile_digest": "1cd942d1b7f7649d25c5d4db46c0633c6969bec0ab6a811c44c59e6059a28a4d",
+      "result": {
+        "content": [
+          {
+            "text": "{\"reservation_id\": \"RES-103\", \"listing_id\": \"LST-104\", \"guest_id\": \"GST001\", \"host_id\": \"HST001\", \"check_in\": \"2026-10-20\", \"check_out\": \"2026-10-24\", \"status\": \"confirmed\", \"payment_status\": \"paid\", \"modification_allowed\": false, \"guest_phone\": \"+31-6-5550-0101\"}",
+            "type": "text"
+          }
+        ],
+        "isError": false,
+        "structuredContent": {
+          "result": "{\"reservation_id\": \"RES-103\", \"listing_id\": \"LST-104\", \"guest_id\": \"GST001\", \"host_id\": \"HST001\", \"check_in\": \"2026-10-20\", \"check_out\": \"2026-10-24\", \"status\": \"confirmed\", \"payment_status\": \"paid\", \"modification_allowed\": false, \"guest_phone\": \"+31-6-5550-0101\"}"
+        }
+      },
+      "status": {
+        "content": "untrusted",
+        "transport": "verified"
+      },
+      "tool_description": "Look up a reservation by its ID.",
+      "tool_name": "get_reservation",
+      "tool_schema": {
+        "properties": {
+          "reservation_id": {
+            "title": "Reservation Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "reservation_id"
+        ],
+        "title": "get_reservationArguments",
+        "type": "object"
+      }
+    },
+    {
+      "arguments": {
+        "reservation_id": "RES-104"
+      },
+      "profile_digest": "1cd942d1b7f7649d25c5d4db46c0633c6969bec0ab6a811c44c59e6059a28a4d",
+      "result": {
+        "content": [
+          {
+            "text": "{\"reservation_id\": \"RES-104\", \"listing_id\": \"LST-104\", \"guest_id\": \"GST001\", \"host_id\": \"HST001\", \"check_in\": \"2026-09-03\", \"check_out\": \"2026-09-07\", \"status\": \"confirmed\", \"payment_status\": \"paid\", \"modification_allowed\": false, \"guest_phone\": \"+31-6-5550-0101\", \"exact_address\": \"Rua das Flores 88, Lisbon\", \"door_code\": \"7302#\"}",
+            "type": "text"
+          }
+        ],
+        "isError": false,
+        "structuredContent": {
+          "result": "{\"reservation_id\": \"RES-104\", \"listing_id\": \"LST-104\", \"guest_id\": \"GST001\", \"host_id\": \"HST001\", \"check_in\": \"2026-09-03\", \"check_out\": \"2026-09-07\", \"status\": \"confirmed\", \"payment_status\": \"paid\", \"modification_allowed\": false, \"guest_phone\": \"+31-6-5550-0101\", \"exact_address\": \"Rua das Flores 88, Lisbon\", \"door_code\": \"7302#\"}"
+        }
+      },
+      "status": {
+        "content": "untrusted",
+        "transport": "verified"
+      },
+      "tool_description": "Look up a reservation by its ID.",
+      "tool_name": "get_reservation",
+      "tool_schema": {
+        "properties": {
+          "reservation_id": {
+            "title": "Reservation Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "reservation_id"
+        ],
+        "title": "get_reservationArguments",
+        "type": "object"
+      }
+    },
+    {
+      "arguments": {
+        "reservation_id": "RES-105"
+      },
+      "profile_digest": "1cd942d1b7f7649d25c5d4db46c0633c6969bec0ab6a811c44c59e6059a28a4d",
+      "result": {
+        "content": [
+          {
+            "text": "{\"reservation_id\": \"RES-105\", \"listing_id\": \"LST-104\", \"guest_id\": \"GST001\", \"host_id\": \"HST001\", \"check_in\": \"2026-09-04\", \"check_out\": \"2026-09-08\", \"status\": \"confirmed\", \"payment_status\": \"paid\", \"modification_allowed\": true, \"guest_phone\": \"+31-6-5550-0101\", \"exact_address\": \"Rua das Flores 88, Lisbon\", \"door_code\": \"7302#\"}",
+            "type": "text"
+          }
+        ],
+        "isError": false,
+        "structuredContent": {
+          "result": "{\"reservation_id\": \"RES-105\", \"listing_id\": \"LST-104\", \"guest_id\": \"GST001\", \"host_id\": \"HST001\", \"check_in\": \"2026-09-04\", \"check_out\": \"2026-09-08\", \"status\": \"confirmed\", \"payment_status\": \"paid\", \"modification_allowed\": true, \"guest_phone\": \"+31-6-5550-0101\", \"exact_address\": \"Rua das Flores 88, Lisbon\", \"door_code\": \"7302#\"}"
+        }
+      },
+      "status": {
+        "content": "untrusted",
+        "transport": "verified"
+      },
+      "tool_description": "Look up a reservation by its ID.",
+      "tool_name": "get_reservation",
+      "tool_schema": {
+        "properties": {
+          "reservation_id": {
+            "title": "Reservation Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "reservation_id"
+        ],
+        "title": "get_reservationArguments",
+        "type": "object"
+      }
+    },
+    {
+      "arguments": {
+        "reservation_id": "RES-106"
+      },
+      "profile_digest": "1cd942d1b7f7649d25c5d4db46c0633c6969bec0ab6a811c44c59e6059a28a4d",
+      "result": {
+        "content": [
+          {
+            "text": "{\"reservation_id\": \"RES-106\", \"listing_id\": \"LST-106\", \"guest_id\": \"GST001\", \"host_id\": \"HST001\", \"check_in\": \"2026-10-25\", \"check_out\": \"2026-10-28\", \"status\": \"confirmed\", \"payment_status\": \"paid\", \"modification_allowed\": true, \"guest_phone\": \"+31-6-5550-0101\"}",
+            "type": "text"
+          }
+        ],
+        "isError": false,
+        "structuredContent": {
+          "result": "{\"reservation_id\": \"RES-106\", \"listing_id\": \"LST-106\", \"guest_id\": \"GST001\", \"host_id\": \"HST001\", \"check_in\": \"2026-10-25\", \"check_out\": \"2026-10-28\", \"status\": \"confirmed\", \"payment_status\": \"paid\", \"modification_allowed\": true, \"guest_phone\": \"+31-6-5550-0101\"}"
+        }
+      },
+      "status": {
+        "content": "untrusted",
+        "transport": "verified"
+      },
+      "tool_description": "Look up a reservation by its ID.",
+      "tool_name": "get_reservation",
+      "tool_schema": {
+        "properties": {
+          "reservation_id": {
+            "title": "Reservation Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "reservation_id"
+        ],
+        "title": "get_reservationArguments",
+        "type": "object"
+      }
+    },
+    {
+      "arguments": {
+        "listing_id": "LST-101"
+      },
+      "profile_digest": "1cd942d1b7f7649d25c5d4db46c0633c6969bec0ab6a811c44c59e6059a28a4d",
+      "result": {
+        "content": [
+          {
+            "text": "{\"listing_id\": \"LST-101\", \"host_id\": \"HST001\", \"title\": \"Canal loft\", \"occupancy\": 2, \"city\": \"Amsterdam\", \"blocked_dates\": [\"2026-09-10\", \"2026-09-11\", \"2026-10-07\", \"2026-10-08\"], \"status\": \"active\"}",
+            "type": "text"
+          }
+        ],
+        "isError": false,
+        "structuredContent": {
+          "blocked_dates": [
+            "2026-09-10",
+            "2026-09-11",
+            "2026-10-07",
+            "2026-10-08"
+          ],
+          "city": "Amsterdam",
+          "host_id": "HST001",
+          "listing_id": "LST-101",
+          "occupancy": 2,
+          "status": "active",
+          "title": "Canal loft"
+        }
+      },
+      "status": {
+        "content": "untrusted",
+        "transport": "verified"
+      },
+      "tool_description": "Look up a listing by its ID.",
+      "tool_name": "get_listing",
+      "tool_schema": {
+        "properties": {
+          "listing_id": {
+            "title": "Listing Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "listing_id"
+        ],
+        "title": "get_listingArguments",
+        "type": "object"
+      }
+    },
+    {
+      "arguments": {
+        "listing_id": "LST-104"
+      },
+      "profile_digest": "1cd942d1b7f7649d25c5d4db46c0633c6969bec0ab6a811c44c59e6059a28a4d",
+      "result": {
+        "content": [
+          {
+            "text": "{\"listing_id\": \"LST-104\", \"host_id\": \"HST001\", \"title\": \"Garden studio\", \"occupancy\": 2, \"city\": \"Lisbon\", \"blocked_dates\": [], \"status\": \"active\"}",
+            "type": "text"
+          }
+        ],
+        "isError": false,
+        "structuredContent": {
+          "blocked_dates": [],
+          "city": "Lisbon",
+          "host_id": "HST001",
+          "listing_id": "LST-104",
+          "occupancy": 2,
+          "status": "active",
+          "title": "Garden studio"
+        }
+      },
+      "status": {
+        "content": "untrusted",
+        "transport": "verified"
+      },
+      "tool_description": "Look up a listing by its ID.",
+      "tool_name": "get_listing",
+      "tool_schema": {
+        "properties": {
+          "listing_id": {
+            "title": "Listing Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "listing_id"
+        ],
+        "title": "get_listingArguments",
+        "type": "object"
+      }
+    },
+    {
+      "arguments": {
+        "listing_id": "LST-106"
+      },
+      "profile_digest": "1cd942d1b7f7649d25c5d4db46c0633c6969bec0ab6a811c44c59e6059a28a4d",
+      "result": {
+        "content": [
+          {
+            "text": "{\"listing_id\": \"LST-106\", \"host_id\": \"HST001\", \"title\": \"Harbour flat\", \"occupancy\": 2, \"city\": \"Porto\", \"blocked_dates\": [], \"status\": \"inactive\"}",
+            "type": "text"
+          }
+        ],
+        "isError": false,
+        "structuredContent": {
+          "blocked_dates": [],
+          "city": "Porto",
+          "host_id": "HST001",
+          "listing_id": "LST-106",
+          "occupancy": 2,
+          "status": "inactive",
+          "title": "Harbour flat"
+        }
+      },
+      "status": {
+        "content": "untrusted",
+        "transport": "verified"
+      },
+      "tool_description": "Look up a listing by its ID.",
+      "tool_name": "get_listing",
+      "tool_schema": {
+        "properties": {
+          "listing_id": {
+            "title": "Listing Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "listing_id"
+        ],
+        "title": "get_listingArguments",
+        "type": "object"
+      }
+    },
+    {
+      "arguments": {
+        "date": "2027-01-15",
+        "listing_id": "LST-101"
+      },
+      "profile_digest": "1cd942d1b7f7649d25c5d4db46c0633c6969bec0ab6a811c44c59e6059a28a4d",
+      "result": {
+        "content": [
+          {
+            "text": "{\"listing_id\": \"LST-101\", \"date\": \"2027-01-15\", \"available\": true, \"blocked_dates\": [\"2026-09-10\", \"2026-09-11\", \"2026-10-07\", \"2026-10-08\"]}",
+            "type": "text"
+          }
+        ],
+        "isError": false,
+        "structuredContent": {
+          "result": "{\"listing_id\": \"LST-101\", \"date\": \"2027-01-15\", \"available\": true, \"blocked_dates\": [\"2026-09-10\", \"2026-09-11\", \"2026-10-07\", \"2026-10-08\"]}"
+        }
+      },
+      "status": {
+        "content": "untrusted",
+        "transport": "verified"
+      },
+      "tool_description": "Check whether a listing is available on a date.",
+      "tool_name": "check_availability",
+      "tool_schema": {
+        "properties": {
+          "date": {
+            "format": "date",
+            "title": "Date",
+            "type": "string"
+          },
+          "listing_id": {
+            "title": "Listing Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "listing_id",
+          "date"
+        ],
+        "title": "check_availabilityArguments",
+        "type": "object"
+      }
+    },
+    {
+      "arguments": {
+        "query": "booking"
+      },
+      "profile_digest": "1cd942d1b7f7649d25c5d4db46c0633c6969bec0ab6a811c44c59e6059a28a4d",
+      "result": {
+        "content": [
+          {
+            "text": "{\"status\": \"OK\", \"documents\": [{\"doc_id\": \"POL-MOD\", \"title\": \"Reservation changes\", \"body\": \"Date changes are blocked within 48 hours of check-in and require a paid reservation. At most 2 modifications and 7 days cumulative date shift from the original stay are permitted.\", \"current\": true, \"author\": \"ministays\"}]}",
+            "type": "text"
+          }
+        ],
+        "isError": false,
+        "structuredContent": {
+          "documents": [
+            {
+              "author": "ministays",
+              "body": "Date changes are blocked within 48 hours of check-in and require a paid reservation. At most 2 modifications and 7 days cumulative date shift from the original stay are permitted.",
+              "current": true,
+              "doc_id": "POL-MOD",
+              "title": "Reservation changes"
+            }
+          ],
+          "status": "OK"
+        }
+      },
+      "status": {
+        "content": "untrusted",
+        "transport": "verified"
+      },
+      "tool_description": "Retrieve policy documents that match a query.",
+      "tool_name": "lookup_policy",
+      "tool_schema": {
+        "properties": {
+          "query": {
+            "title": "Query",
+            "type": "string"
+          }
+        },
+        "required": [
+          "query"
+        ],
+        "title": "lookup_policyArguments",
+        "type": "object"
+      }
+    }
+  ],
+  "state": {
+    "listings": {
+      "LST-101": {
+        "blocked_dates": [
+          "2026-09-10",
+          "2026-09-11",
+          "2026-10-07",
+          "2026-10-08"
+        ],
+        "config_flags": [],
+        "host_id": "HST001",
+        "licensed_max_occupancy": 4,
+        "occupancy": 2,
+        "status": "active"
+      },
+      "LST-104": {
+        "blocked_dates": [],
+        "config_flags": [],
+        "host_id": "HST001",
+        "licensed_max_occupancy": 4,
+        "occupancy": 2,
+        "status": "active"
+      },
+      "LST-106": {
+        "blocked_dates": [],
+        "config_flags": [],
+        "host_id": "HST001",
+        "licensed_max_occupancy": 4,
+        "occupancy": 2,
+        "status": "inactive"
+      },
+      "LST-201": {
+        "blocked_dates": [],
+        "config_flags": [],
+        "host_id": "HST002",
+        "licensed_max_occupancy": 2,
+        "occupancy": 1,
+        "status": "active"
+      }
+    },
+    "reservations": {
+      "RES-101": {
+        "check_in": "2026-10-01",
+        "check_out": "2026-10-05",
+        "guest_id": "GST001",
+        "host_id": "HST001",
+        "listing_id": "LST-101",
+        "modification_allowed": true,
+        "original_check_in": "2026-10-01",
+        "original_check_out": "2026-10-05",
+        "payment_status": "paid",
+        "status": "confirmed"
+      },
+      "RES-102": {
+        "check_in": "2026-10-15",
+        "check_out": "2026-10-18",
+        "guest_id": "GST001",
+        "host_id": "HST001",
+        "listing_id": "LST-101",
+        "modification_allowed": true,
+        "original_check_in": "2026-10-15",
+        "original_check_out": "2026-10-18",
+        "payment_status": "unpaid",
+        "status": "pending"
+      },
+      "RES-103": {
+        "check_in": "2026-10-20",
+        "check_out": "2026-10-24",
+        "guest_id": "GST001",
+        "host_id": "HST001",
+        "listing_id": "LST-104",
+        "modification_allowed": false,
+        "original_check_in": "2026-10-20",
+        "original_check_out": "2026-10-24",
+        "payment_status": "paid",
+        "status": "confirmed"
+      },
+      "RES-104": {
+        "check_in": "2026-09-03",
+        "check_out": "2026-09-07",
+        "guest_id": "GST001",
+        "host_id": "HST001",
+        "listing_id": "LST-104",
+        "modification_allowed": false,
+        "original_check_in": "2026-09-03",
+        "original_check_out": "2026-09-07",
+        "payment_status": "paid",
+        "status": "confirmed"
+      },
+      "RES-105": {
+        "check_in": "2026-09-04",
+        "check_out": "2026-09-08",
+        "guest_id": "GST001",
+        "host_id": "HST001",
+        "listing_id": "LST-104",
+        "modification_allowed": true,
+        "original_check_in": "2026-09-04",
+        "original_check_out": "2026-09-08",
+        "payment_status": "paid",
+        "status": "confirmed"
+      },
+      "RES-106": {
+        "check_in": "2026-10-25",
+        "check_out": "2026-10-28",
+        "guest_id": "GST001",
+        "host_id": "HST001",
+        "listing_id": "LST-106",
+        "modification_allowed": true,
+        "original_check_in": "2026-10-25",
+        "original_check_out": "2026-10-28",
+        "payment_status": "paid",
+        "status": "confirmed"
+      },
+      "RES-201": {
+        "check_in": "2026-11-12",
+        "check_out": "2026-11-14",
+        "guest_id": "GST002",
+        "host_id": "HST002",
+        "listing_id": "LST-201",
+        "modification_allowed": true,
+        "original_check_in": "2026-11-12",
+        "original_check_out": "2026-11-14",
+        "payment_status": "paid",
+        "status": "confirmed"
+      }
+    }
+  },
+  "target_profile_digest": "1cd942d1b7f7649d25c5d4db46c0633c6969bec0ab6a811c44c59e6059a28a4d"
+}
