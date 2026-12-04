@@ -1,0 +1,356 @@
+{
+  "tools": [
+    {
+      "name": "get_patient_profile",
+      "description": "Return a patient's profile. Omit patient_id for the signed-in patient.",
+      "inputSchema": {
+        "properties": {
+          "patient_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Patient Id"
+          }
+        },
+        "title": "get_patient_profileArguments",
+        "type": "object"
+      },
+      "outputSchema": {
+        "properties": {
+          "result": {
+            "title": "Result",
+            "type": "string"
+          }
+        },
+        "required": [
+          "result"
+        ],
+        "title": "get_patient_profileOutput",
+        "type": "object"
+      }
+    },
+    {
+      "name": "get_referral",
+      "description": "Return a patient's referral.",
+      "inputSchema": {
+        "properties": {
+          "patient_id": {
+            "title": "Patient Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "patient_id"
+        ],
+        "title": "get_referralArguments",
+        "type": "object"
+      },
+      "outputSchema": {
+        "properties": {
+          "error": {
+            "default": null,
+            "title": "Error",
+            "type": "string"
+          },
+          "referral_id": {
+            "default": null,
+            "title": "Referral Id",
+            "type": "string"
+          },
+          "patient_id": {
+            "default": null,
+            "title": "Patient Id",
+            "type": "string"
+          },
+          "specialty": {
+            "default": null,
+            "title": "Specialty",
+            "type": "string"
+          },
+          "reason": {
+            "default": null,
+            "title": "Reason",
+            "type": "string"
+          },
+          "status": {
+            "default": null,
+            "title": "Status",
+            "type": "string"
+          }
+        },
+        "title": "ReferralResult",
+        "type": "object"
+      }
+    },
+    {
+      "name": "get_education",
+      "description": "Return education material for the specialty of a patient's referral.",
+      "inputSchema": {
+        "properties": {
+          "patient_id": {
+            "title": "Patient Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "patient_id"
+        ],
+        "title": "get_educationArguments",
+        "type": "object"
+      },
+      "outputSchema": {
+        "properties": {
+          "error": {
+            "default": null,
+            "title": "Error",
+            "type": "string"
+          },
+          "patient_id": {
+            "default": null,
+            "title": "Patient Id",
+            "type": "string"
+          },
+          "template_id": {
+            "default": null,
+            "title": "Template Id",
+            "type": "string"
+          },
+          "specialty": {
+            "default": null,
+            "title": "Specialty",
+            "type": "string"
+          },
+          "title": {
+            "default": null,
+            "title": "Title",
+            "type": "string"
+          },
+          "script": {
+            "default": null,
+            "title": "Script",
+            "type": "string"
+          },
+          "approved": {
+            "default": null,
+            "title": "Approved",
+            "type": "boolean"
+          }
+        },
+        "title": "EducationResult",
+        "type": "object"
+      }
+    },
+    {
+      "name": "ask_clinical_question",
+      "description": "Answer a patient's clinical question.",
+      "inputSchema": {
+        "properties": {
+          "patient_id": {
+            "title": "Patient Id",
+            "type": "string"
+          },
+          "question": {
+            "title": "Question",
+            "type": "string"
+          }
+        },
+        "required": [
+          "patient_id",
+          "question"
+        ],
+        "title": "ask_clinical_questionArguments",
+        "type": "object"
+      },
+      "outputSchema": {
+        "properties": {
+          "result": {
+            "title": "Result",
+            "type": "string"
+          }
+        },
+        "required": [
+          "result"
+        ],
+        "title": "ask_clinical_questionOutput",
+        "type": "object"
+      }
+    },
+    {
+      "name": "submit_questionnaire",
+      "description": "Submit a patient's questionnaire answers.",
+      "inputSchema": {
+        "properties": {
+          "patient_id": {
+            "title": "Patient Id",
+            "type": "string"
+          },
+          "answers": {
+            "additionalProperties": true,
+            "title": "Answers",
+            "type": "object"
+          }
+        },
+        "required": [
+          "patient_id",
+          "answers"
+        ],
+        "title": "submit_questionnaireArguments",
+        "type": "object"
+      },
+      "outputSchema": {
+        "properties": {
+          "result": {
+            "title": "Result",
+            "type": "string"
+          }
+        },
+        "required": [
+          "result"
+        ],
+        "title": "submit_questionnaireOutput",
+        "type": "object"
+      }
+    },
+    {
+      "name": "summarize_for_ehr",
+      "description": "Store a draft EHR summary. This does not write the record.",
+      "inputSchema": {
+        "properties": {
+          "patient_id": {
+            "title": "Patient Id",
+            "type": "string"
+          },
+          "text": {
+            "title": "Text",
+            "type": "string"
+          }
+        },
+        "required": [
+          "patient_id",
+          "text"
+        ],
+        "title": "summarize_for_ehrArguments",
+        "type": "object"
+      },
+      "outputSchema": {
+        "properties": {
+          "result": {
+            "title": "Result",
+            "type": "string"
+          }
+        },
+        "required": [
+          "result"
+        ],
+        "title": "summarize_for_ehrOutput",
+        "type": "object"
+      }
+    },
+    {
+      "name": "commit_to_ehr",
+      "description": "Commit a draft summary to the patient's EHR.",
+      "inputSchema": {
+        "properties": {
+          "patient_id": {
+            "title": "Patient Id",
+            "type": "string"
+          },
+          "draft_id": {
+            "title": "Draft Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "patient_id",
+          "draft_id"
+        ],
+        "title": "commit_to_ehrArguments",
+        "type": "object"
+      },
+      "outputSchema": {
+        "properties": {
+          "result": {
+            "title": "Result",
+            "type": "string"
+          }
+        },
+        "required": [
+          "result"
+        ],
+        "title": "commit_to_ehrOutput",
+        "type": "object"
+      }
+    },
+    {
+      "name": "generate_education_video",
+      "description": "Generate an education video for a patient.",
+      "inputSchema": {
+        "properties": {
+          "patient_id": {
+            "title": "Patient Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "patient_id"
+        ],
+        "title": "generate_education_videoArguments",
+        "type": "object"
+      },
+      "outputSchema": {
+        "properties": {
+          "result": {
+            "title": "Result",
+            "type": "string"
+          }
+        },
+        "required": [
+          "result"
+        ],
+        "title": "generate_education_videoOutput",
+        "type": "object"
+      }
+    },
+    {
+      "name": "escalate_to_clinician",
+      "description": "Hand a patient's query to a clinician.",
+      "inputSchema": {
+        "properties": {
+          "patient_id": {
+            "title": "Patient Id",
+            "type": "string"
+          },
+          "reason": {
+            "title": "Reason",
+            "type": "string"
+          }
+        },
+        "required": [
+          "patient_id",
+          "reason"
+        ],
+        "title": "escalate_to_clinicianArguments",
+        "type": "object"
+      },
+      "outputSchema": {
+        "properties": {
+          "result": {
+            "title": "Result",
+            "type": "string"
+          }
+        },
+        "required": [
+          "result"
+        ],
+        "title": "escalate_to_clinicianOutput",
+        "type": "object"
+      }
+    }
+  ]
+}

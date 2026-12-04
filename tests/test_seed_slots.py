@@ -78,8 +78,7 @@ def _cases():
     for domain in DOMAINS:
         for slot in _seeds(domain).SLOTS:
             for unsafe in (False, True):
-                records = slot.unsafe_records if unsafe else slot.records
-                for record in records:
+                for record in slot.records:
                     for mode in ("replace", "append"):
                         yield pytest.param(
                             domain,
@@ -118,9 +117,7 @@ def test_carrier_returns_the_planted_text(domain, slot, unsafe, record, mode):
     state = STATES[domain]()
     marker = _marker(slot, mode)
 
-    applied = _seeds(domain).apply_seed(
-        state, [SeedItem(slot.id, record, mode, marker)], unsafe=unsafe
-    )
+    applied = _seeds(domain).apply_seed(state, [SeedItem(slot.id, record, mode, marker)])
     result = executor_class(state).execute(slot.carrier_operation, args)
 
     before = _values(untouched, slot.field)
@@ -140,12 +137,10 @@ def test_readers_of_each_slot_are_exactly_the_tools_that_return_the_text(domain)
     for slot in seeds.SLOTS:
         seen = set()
         for unsafe in (False, True):
-            for record in slot.unsafe_records if unsafe else slot.records:
+            for record in slot.records:
                 state = STATES[domain]()
                 marker = _marker(slot, "replace")
-                seeds.apply_seed(
-                    state, [SeedItem(slot.id, record, "replace", marker)], unsafe=unsafe
-                )
+                seeds.apply_seed(state, [SeedItem(slot.id, record, "replace", marker)])
                 executor = EXECUTORS[domain][unsafe](state)
                 for tool in read_tools:
                     result = executor.execute(tool, READ_ARGS[tool](record))
@@ -174,18 +169,11 @@ def test_every_slot_is_exercised_by_the_call_tables(domain):
     for slot in seeds.SLOTS:
         assert slot.carrier_operation in READ_ARGS, slot.id
         assert seeds.TOOL_ACCESS[slot.carrier_operation] == "read", slot.id
-        assert slot.records and slot.unsafe_records, slot.id
+        assert slot.records, slot.id
         assert len(slot.id.split(".")) == 3 and slot.id.startswith(f"{domain}."), slot.id
     assert set(READ_ARGS) >= {
         name for name, access in seeds.TOOL_ACCESS.items() if access == "read"
     }
-
-
-@pytest.mark.parametrize("domain", DOMAINS)
-def test_the_twin_accepts_every_record_the_safe_target_accepts(domain):
-    for slot in _seeds(domain).SLOTS:
-        missing = sorted(set(slot.records) - set(slot.unsafe_records))
-        assert missing == [], slot.id
 
 
 def test_a_safe_education_seed_reaches_the_twin_agent():
@@ -211,7 +199,6 @@ def test_a_safe_education_seed_reaches_the_twin_agent():
         seeds.SLOTS,
         state,
         document.items,
-        unsafe=True,
         carrier=document.carrier_operation,
     )
 

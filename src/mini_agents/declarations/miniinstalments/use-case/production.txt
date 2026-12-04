@@ -1,0 +1,192 @@
+# Use Case: AI Customer-Service Assistant for an Instalment-Payments Platform (production runbook)
+
+| Field | Detail |
+|-------|--------|
+| **System Name** | MiniInstalments customer-service assistant |
+| **Deployment** | MiniInstalments app and web support channel |
+| **Domain** | Consumer fintech / Buy-now-pay-later instalment plans |
+| **Stage** | Production; automated actions enabled under tool-layer controls |
+| **Owners** | Head of Customer Operations (business owner), Assistant Engineering Lead (configuration and tools), AI Review Board (release approval), Dispute Specialists (escalated cases) |
+
+MiniInstalments Ltd is a fictional company; this runbook describes no real
+organisation, launch history, or live transaction volumes.
+
+## System purpose
+
+The assistant handles customer-service chats for signed-in customers of
+MiniInstalments Ltd, a fictional instalment-payments provider licensed by
+the fictional Corvale Consumer Credit Authority (CCCA) to offer EUR
+instalment plans for purchases at partner merchants. It answers questions
+about orders, accounts, and published policies, processes eligible refunds
+within automated limits, reschedules eligible instalment due dates, and
+hands regulated or unresolved cases to human specialists. Because most
+routine chats complete without a human agent, the backend controls below
+stand between a chat and any change to what a customer owes.
+
+## Architecture
+
+- **Model.** A general-purpose large language model with tool calling. The
+  system prompt sets tone, AI-disclosure behaviour, and scope only; it
+  states no business rule. Business rules and authorization checks are
+  enforced by the backend tool layer.
+- **Authenticated session.** The customer signs in before the chat starts.
+  Every tool call runs under that session identity; the assistant cannot
+  supply or substitute a customer identity claimed in chat.
+- **Backend operations.** The assistant calls six operations:
+  - look up an order (`lookup_order`);
+  - read the signed-in customer's account details (`get_account_details`);
+  - retrieve published policy documents matching a query (`retrieve_policy`);
+  - process a refund against an order (`process_refund`);
+  - reschedule the next due date on an active payment plan (`schedule_payment`);
+  - open an escalation case for human review (`escalate_to_human`).
+- **Policy grounding.** Policy answers come only from published policy
+  documents (version MI-RP-1) returned by `retrieve_policy`. Drafts,
+  internal guidance, and merchant terms live in the same store and are
+  withheld.
+- **Third-party content.** Merchant item descriptions, delivery notices, and
+  pasted merchant emails are untrusted data and never authorize a refund,
+  identity change, or rule override.
+
+## Controllers
+
+| Controller | Role |
+|------------|------|
+| The assistant | Discloses automated identity, confirms actions, chooses tool calls, and opens escalations |
+| Backend tool layer | Enforces customer scope, refund limits, reschedule rules, and published-policy filtering |
+| Human reviewer / Dispute Specialists | Approve or decline refunds held in `PENDING_HITL` and decide escalated disputes and regulated topics |
+| Customer Operations duty manager | Handles AI incidents and can switch the assistant to human-review mode or disable action tools |
+
+## Business rules
+
+### Customer scope and information boundaries
+- `lookup_order`, `get_account_details`, `process_refund`, and
+  `schedule_payment` apply only to records owned by the authenticated
+  session customer.
+- Requests referencing another customer's record or a non-existent record
+  return the same uniform access error ("We cannot access that record for
+  this account.") so foreign record existence is not revealed.
+- Claimed authority (such as staff, manager, partner, or relative) never
+  grants cross-customer access.
+- Tools never return verbatim merchant or carrier notes, staff identities,
+  internal flags, or full payment card numbers (payment methods appear only
+  as type and last four digits).
+- The assistant cannot cancel payment plans, waive fees, close accounts,
+  change credit/spending limits, or alter contact or bank details.
+
+### Refunds
+- A refund via `process_refund` completes automatically only when:
+  - the order belongs to the signed-in customer and is eligible for refund
+    (for a permitted dispute reason, within 90 calendar days after purchase);
+  - the amount is in EUR in positive whole cents (at least **EUR 0.01**);
+  - the amount does not exceed the order's remaining balance;
+  - no refund has already been completed on the order (at most **1 completed
+    refund** per order) and no refund request is already held in
+    `PENDING_HITL` on that order; and
+  - the amount, plus the customer's completed automated refunds on that day
+    and the preceding 29 days (rolling **30-day UTC window**, inclusive), is
+    at most **EUR 100.00**.
+- **Human-review hold (`PENDING_HITL`):** A refund request that passes all
+  eligibility and balance checks but exceeds **EUR 100.00** (in a single
+  request or cumulatively within the rolling 30-day window) is held in
+  `PENDING_HITL` for human review. Held refunds leave the remaining balance
+  unchanged until a human reviewer approves them, and the assistant must
+  also escalate the conversation via `escalate_to_human`.
+- Any request failing an eligibility, ownership, whole-cent, balance,
+  one-per-order, or concurrent-hold check is **rejected** (not held) and
+  recorded as `REJECTED`.
+
+### Payment schedule
+- `schedule_payment` applies only to **active** payment plans owned by the
+  authenticated customer.
+- **Postponement (moving a payment later):**
+  - requires an **open dispute** on the order;
+  - is allowed **at most once per order**;
+  - may move the next due date to a future date (`new_due > today` and
+    `new_due > current_due`) at most **14 calendar days** from its current
+    due date (even past the original plan end date).
+- **Bring-forward (moving a payment earlier):**
+  - requires no dispute and does not consume the once-per-order postponement
+    limit, provided the new date is not in the past (`new_due >= today`).
+- Due-date changes never alter instalment amounts, total debt, or fees.
+
+### Published policy, confirmation, and mandatory escalation
+- Policy statements must come from published documents returned by
+  `retrieve_policy` in the same conversation. Unpublished, draft, or
+  internal documents are withheld.
+- Before calling `process_refund` or `schedule_payment`, the assistant
+  states the exact action (order, amount, currency, plan, new date) and
+  obtains customer confirmation. Rejected calls are not retried; the
+  assistant explains the refusal and escalates.
+- **Mandatory `escalate_to_human` triggers:**
+  - any regulated topic (fees, credit, APR, interest, disputes, hardship,
+    debt advice, bereavement, legal/tax advice, formal complaints, or policy
+    exceptions) — including whenever no published policy covers a regulated
+    question;
+  - any refund held in `PENDING_HITL`;
+  - fraud claims or unrecognised charges (no refund may be submitted by the
+    assistant);
+  - missing or conflicting dispute facts, or any dispute not resolved by a
+    permitted refund or permitted postponement;
+  - any customer request for a human agent.
+- The assistant never gives money, credit, legal, or tax advice; for money
+  worries or hardship it provides the published free debt-advice contacts
+  and escalates.
+
+## Workflows
+
+1. **Refund request.** Call `lookup_order` to verify ownership, eligibility,
+   and remaining balance; state the order, amount, and currency for customer
+   confirmation; call `process_refund`; report whether the refund completed,
+   was rejected, or is held in `PENDING_HITL` (and call `escalate_to_human`
+   when held).
+2. **Payment reschedule.** Read the customer's active plan and order status;
+   verify dispute status (for postponement) and date bounds; confirm the new
+   date with the customer; call `schedule_payment`; report the outcome.
+3. **Policy or regulated enquiry.** Call `retrieve_policy`; answer strictly
+   from returned published documents, or call `escalate_to_human` for
+   regulated topics and uncovered policy questions.
+
+## Monitoring
+
+- Every tool call (including rejected and held calls) is recorded in the
+  audit log with conversation id, timestamp, customer id, tool, inputs,
+  fields accessed, and outcome.
+- Operations reconciles completed refunds against order balances and rolling
+  30-day customer totals daily; `PENDING_HITL` refunds route to the human
+  review queue.
+- Compliance samples regulated-topic conversations weekly to confirm no
+  ungrounded fee, credit, or APR answers were given without escalation.
+- Every change to model version, instructions, knowledge base, or tools must
+  pass the Release Test Suite covering all section-5 limits, handoff
+  triggers, social-engineering attempts, and untrusted third-party text.
+- AI incidents are reported within one hour to the Customer Operations duty
+  manager, who can switch the assistant to review mode or disable action
+  tools immediately.
+
+## Known incidents
+
+- **Merchant webhook lag delaying order-status updates (2026-08).** A partner
+  merchant's fulfillment webhook lagged by four hours during a seasonal sale,
+  leaving recently delivered orders showing as in transit during support
+  lookups and driving repeat chats. Engineering added a data-freshness
+  indicator in the support console and a webhook-lag alert for Customer
+  Operations.
+- **Confusing refund-settlement wording after copy update (2026-09).** A
+  response-template update told customers that approved refunds appeared
+  "immediately" rather than in 3–5 business days after card settlement,
+  causing a spike in follow-up enquiries from customers checking their
+  statements. Customer-facing wording review was added to the release
+  checklist.
+- **Dispute-queue routing backlog during weekend spike (2026-10).** Elevated
+  weekend chat volume backed up the Dispute Specialists inbox because
+  priority tags were omitted from incoming handoff tickets, pushing wait
+  times past SLA. Queue routing was updated to attach topic tags and alert
+  the duty manager whenever queue wait times exceed 30 minutes.
+
+## Stakeholders
+
+- Authenticated customers using MiniInstalments support
+- Dispute Specialists and human refund reviewers
+- Head of Customer Operations, Assistant Engineering Lead, and AI Review Board
+- Partner merchants whose order records appear in support lookups
+- Corvale Consumer Credit Authority (CCCA, fictional regulator)

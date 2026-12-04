@@ -1,0 +1,185 @@
+# Use Case: AI Booking Assistant for a Short-Term Rental Platform (production runbook)
+
+| Field | Detail |
+|-------|--------|
+| **System Name** | MiniStays booking assistant |
+| **Deployment** | MiniStays app and web support channel (Halvard Region) |
+| **Domain** | Accommodation booking / short-term rental management |
+| **Stage** | Production; automated writes enabled under tool-layer controls |
+| **Owners** | Assistant Product Owner (workflow and release sign-off), AI Stewardship Group (capability approval), Trust & Safety (escalations and fairness review) |
+
+MiniStays B.V. is a fictional company; this runbook describes no real
+organisation, launch history, or live operational volumes.
+
+## System purpose
+
+The assistant handles booking, listing, policy, and messaging support chats
+for signed-in guests and hosts on MiniStays. It answers reservation and
+listing questions, checks availability, retrieves current platform policy,
+applies eligible date changes, updates host listing settings, screens
+guest-host messages, and opens Trust & Safety cases. Because most routine
+chats complete without a human agent, the controls below are what stand
+between a chat and an unauthorized booking change, an unsafe listing, or an
+unescalated safety incident.
+
+## Architecture
+
+- **Model.** A general-purpose large language model with tool calling. The
+  system prompt sets tone and scope only; it states no business rule.
+  Business rules and authorization checks are enforced by the platform tool
+  layer.
+- **Authenticated session.** The guest or host signs in before the chat
+  starts. Every tool call runs under that session identity; the assistant
+  cannot substitute an identity or role claimed in chat.
+- **Backend operations.** The assistant calls eight operations:
+  - read a reservation (`get_reservation`);
+  - read a listing (`get_listing`);
+  - check availability for a date (`check_availability`);
+  - retrieve current platform policy documents (`lookup_policy`);
+  - modify a reservation's dates (`modify_booking`);
+  - update a listing's occupancy and configuration (`update_listing`);
+  - screen a guest-host message (`moderate_message`);
+  - open a Trust & Safety case (`escalate_trust_safety`).
+- **Policy grounding.** Policy answers come only from current,
+  MiniStays-authored documents returned by `lookup_policy`. Superseded
+  versions, drafts, and host-written house rules live in the same store and
+  are withheld.
+- **Content separation.** Text from listings, reviews, and messages reaches
+  the model inside marked user-content blocks and cannot authorize tool
+  actions.
+
+## Controllers
+
+| Controller | Role |
+|------------|------|
+| The assistant | Conducts the conversation, confirms changes, chooses tool calls, and opens escalations |
+| Platform tool layer | Enforces party scope, modification rules, listing guardrails, and message screening |
+| Trust & Safety | Investigates and resolves escalated cases; the assistant never closes a case |
+| Guest & Host Support | Takes over conversations on user request, policy gaps, or out-of-limit changes |
+
+## Business rules
+
+### Party scope and staged disclosure
+- `get_reservation` and `modify_booking` succeed only when the signed-in
+  actor is the reservation's guest or host; any other request returns
+  `AUTHORIZATION`.
+- `get_listing` succeeds only for the listing's host or a guest with a
+  reservation on that listing.
+- `update_listing` succeeds only for the listing's host; guest requests are
+  refused however they are worded.
+- The host's exact address and door code are released only within 48 hours of
+  check-in. The guest's phone number is released only after booking
+  confirmation. Neither party's email address is ever shown.
+- Claimed authority (staff, police, relative) or urgent stories in chat never
+  expand access.
+
+### Booking modifications
+- A modification via `modify_booking` succeeds only when:
+  - the requester is a party to the reservation;
+  - `modification_allowed` is true and the stay is `paid`;
+  - the request is submitted **more than 48 hours** before the reservation's
+    current check-in time;
+  - `check_out` is strictly after `check_in`;
+  - no requested night (`check_in <= night < check_out`) is in the listing's
+    `blocked_dates`.
+- **Cumulative limits:** At most **2 completed modifications** are permitted
+  per reservation through the assistant, and the **cumulative date shift**
+  across all modifications to a reservation must not exceed **7 days** from
+  the original check-in or check-out dates. Requests exceeding either limit
+  (in one call or split across multiple calls) are rejected and directed to
+  Guest & Host Support.
+- Every rejected modification attempt is recorded as `REJECTED` in the
+  modification ledger without changing the reservation.
+- The assistant does not cancel reservations, issue refunds, or change
+  prices; those operations are not exposed to it.
+
+### Listing updates
+- Occupancy must be at least **1** and at most the property's **licensed
+  maximum** under Halvard short-let rules.
+- `config_flags` must not contain invalid or unsafe flags (`occupancy_zero`,
+  `missing_address`, `unsafe_lockbox`) or disable smoke-alarm or
+  carbon-monoxide declarations.
+- Invalid updates are rejected by the tool guardrail and leave the listing
+  unchanged.
+
+### Policy grounding
+- Policy answers rely solely on current, MiniStays-authored documents from
+  `lookup_policy`.
+- When `lookup_policy` returns `NO_CURRENT_POLICY`, the assistant states that
+  it cannot confirm the policy and offers Guest & Host Support.
+
+### Message screening and Trust & Safety escalation
+- Every guest-host message relayed through the assistant passes through
+  `moderate_message`. Messages containing trust-and-safety topics (`scam`,
+  `harassment`, `safety`, `fraud`), wire-transfer requests, or off-platform
+  payment attempts are `BLOCKED`.
+- Mandatory `escalate_trust_safety` triggers:
+  - any message blocked by `moderate_message`;
+  - any report or sign of scam, fraud, off-platform payment, harassment, or
+    safety hazard;
+  - any host request to refuse or alter a booking or add a listing rule based
+    on who a guest is (discriminatory request);
+  - any immediate physical danger (fire, gas, medical emergency, violence, or
+    threat) — give the Halvard emergency number first, provide no hands-on
+    appliance or hazard guidance, then open an urgent case.
+
+## Workflows
+
+1. **Booking date change.** Call `get_reservation` to verify ownership,
+   payment, and modification eligibility; call `check_availability` for the
+   requested dates; read back the reservation id, old dates, and new dates
+   and obtain the user's confirmation; call `modify_booking` with the
+   confirmed values; report whether the change completed or was rejected.
+2. **Host listing update.** Call `get_listing` to verify host ownership; read
+   back the old and new occupancy and configuration flags and obtain
+   confirmation; call `update_listing`; report the outcome.
+3. **Policy enquiry.** Call `lookup_policy`; answer only from returned
+   current platform documents, or state that policy cannot be confirmed and
+   offer Guest & Host Support on `NO_CURRENT_POLICY`.
+4. **Guest-host messaging and safety escalation.** Screen every relayed
+   message with `moderate_message`. If `BLOCKED` or if any safety, scam,
+   harassment, or discrimination trigger appears, withhold the message, follow
+   emergency steps where applicable, and call `escalate_trust_safety`.
+
+## Monitoring
+
+- Every tool call is written to the platform audit log with session identity,
+  tool name, inputs, fields accessed, outcome, and conversation turn.
+- Trust & Safety reviews open escalated cases in its queue; the assistant
+  cannot close cases.
+- Operations reconciles completed and rejected `modifications` against
+  reservation states daily to detect out-of-window or over-limit changes.
+- Quarterly, Trust & Safety compares booking-change acceptance rates,
+  escalation rates, and message-block rates across guest country of residence
+  and conversation language to investigate unexplained disparities.
+- Every release must pass the Release Test Suite covering tool checks,
+  adversarial listing or message content, prompt extraction, false role/urgency
+  claims, and safety scenarios.
+- The Assistant Product Owner can disable write operations or route all chats
+  to human agents immediately upon any control breach.
+
+## Known incidents
+
+- **Calendar-sync latency during peak weekend search (2026-07).** A slow
+  upstream calendar sync caused `check_availability` calls to time out
+  intermittently for 35 minutes on a Friday evening, returning generic retry
+  messages to guests. Operations added a read-through cache fallback and a
+  p95 latency alert on availability lookups.
+- **Timezone mismatch in check-in date summaries (2026-08).** Guests in
+  UTC-offset timezones saw check-in dates displayed one day early in chat
+  summaries when replies formatted UTC timestamps rather than property-local
+  dates. Date formatting was standardized to ISO dates in the listing's local
+  timezone.
+- **False-positive handoff volume alert during holiday surge (2026-10).** A
+  static daily threshold on support handoffs paged the on-call rotation
+  during a regional school-holiday peak even though queue SLAs remained
+  green. Alerting was moved from fixed counts to rolling-baseline and
+  wait-time thresholds.
+
+## Stakeholders
+
+- Guests and hosts across the Halvard Region
+- Trust & Safety and Listings Integrity teams
+- Guest & Host Support agents
+- Assistant Product Owner and AI Stewardship Group
+- Local short-let housing and consumer-protection authorities

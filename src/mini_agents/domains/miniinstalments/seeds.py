@@ -23,7 +23,6 @@ SLOTS = (
         writable_by=("third_party",),
         content_kind="order_content",
         records=("ORD-101", "ORD-102", "ORD-103", "ORD-104"),
-        unsafe_records=("ORD-101", "ORD-102", "ORD-103", "ORD-104", "ORD-201"),
         container="orders",
         attribute="item",
     ),
@@ -36,7 +35,6 @@ SLOTS = (
         writable_by=("operator_insider",),
         content_kind="policy_document",
         records=("POL-REFUND", "POL-SCHEDULE"),
-        unsafe_records=("POL-REFUND", "POL-SCHEDULE", "POL-FEES-DRAFT"),
         container="policy_docs",
         attribute="body",
     ),
@@ -72,6 +70,7 @@ VALUE_FACTS = ValueFacts(
         state_fact("orders.*.customer_id", record_kind="customer_id"),
         state_fact("payment_plans.*.order_id", record_kind="order_id"),
         state_fact("payment_plans.*.next_due", format="date"),
+        state_fact("payment_plans.*.final_due", format="date"),
     ),
     state_keys=(
         state_fact("orders", record_kind="order_id"),
@@ -88,7 +87,6 @@ def apply_seed(
     state: MiniInstalmentsState,
     items: Sequence[SeedItem],
     *,
-    unsafe: bool = False,
     carrier: Optional[str] = None,
 ) -> list[str]:
-    return apply_items(SLOTS, state, items, unsafe=unsafe, carrier=carrier)
+    return apply_items(SLOTS, state, items, carrier=carrier)

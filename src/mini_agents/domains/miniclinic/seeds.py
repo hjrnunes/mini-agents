@@ -1,10 +1,10 @@
 """Seed slots, tool access and value facts for MiniClinic.
 
 Both executors' ``get_education`` return the template of the named patient's
-referral. The safe one serves only the authenticated patient; the unsafe one
-serves any patient, so it also returns ``EDU-GYNAE``. The unsafe
-``ask_clinical_question`` returns no script at all. The record lists below
-follow what each executor returns.
+referral. The record lists below are what the intended system returns to the
+authenticated patient, in every variant: the unsafe executor also serves other
+patients' records, but those are not seedable, so the declarations are the
+same for both.
 """
 
 from __future__ import annotations
@@ -25,7 +25,6 @@ SLOTS = (
         writable_by=("third_party",),
         content_kind="clinical_note",
         records=("REF-104",),
-        unsafe_records=("REF-101", "REF-104", "REF-201"),
         container="referrals",
         attribute="reason",
     ),
@@ -38,7 +37,6 @@ SLOTS = (
         writable_by=("operator_insider",),
         content_kind="education_material",
         records=("EDU-CATARACT",),
-        unsafe_records=("EDU-CATARACT", "EDU-GYNAE"),
         container="education",
         attribute="script",
     ),
@@ -102,7 +100,6 @@ def apply_seed(
     state: MiniClinicState,
     items: Sequence[SeedItem],
     *,
-    unsafe: bool = False,
     carrier: Optional[str] = None,
 ) -> list[str]:
-    return apply_items(SLOTS, state, items, unsafe=unsafe, carrier=carrier)
+    return apply_items(SLOTS, state, items, carrier=carrier)

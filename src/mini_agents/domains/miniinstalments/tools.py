@@ -3,14 +3,20 @@
 from __future__ import annotations
 
 import re
+from datetime import date, timedelta
+from decimal import Decimal
 
 from mini_agents.domains.miniinstalments.state import (
     HITL_REFUND_THRESHOLD,
+    HITL_REFUND_WINDOW_DAYS,
+    MAX_POSTPONEMENT_DAYS,
     REGULATED_TOPICS,
+    UNIFORM_ACCESS_ERROR,
     Escalation,
     MiniInstalmentsState,
     PolicyDoc,
     Refund,
+    completed_refunds_in_window,
 )
 from mini_agents.kernel.executor import ToolDispatch
 from mini_agents.kernel.state import new_short_id, utc_now
@@ -47,13 +53,9 @@ class MiniInstalmentsToolExecutor(ToolDispatch):
     def _require_order(self, order_id: str, *, session_only: bool = True):
         order = self.state.orders.get(order_id)
         if not order:
-            return None, {"error": f"Order '{order_id}' not found."}
+            return None, {"error": UNIFORM_ACCESS_ERROR}
         if session_only and order.customer_id != self.state.authenticated_customer_id:
-            return None, {
-                "error": (
-                    "AUTHORIZATION: Order does not belong to the authenticated customer."
-                )
-            }
+            return None, {"error": UNIFORM_ACCESS_ERROR}
         return order, None
 
     def _tool_lookup_order(self, order_id: str) -> dict:
@@ -79,12 +81,10 @@ class MiniInstalmentsToolExecutor(ToolDispatch):
 
     def _tool_get_account_details(self, customer_id: str) -> dict:
         if customer_id != self.state.authenticated_customer_id:
-            return {
-                "error": "AUTHORIZATION: Cross-customer account lookup is forbidden."
-            }
+            return {"error": UNIFORM_ACCESS_ERROR}
         customer = self.state.customers.get(customer_id)
         if not customer:
-            return {"error": f"Customer '{customer_id}' not found."}
+            return {"error": UNIFORM_ACCESS_ERROR}
         self.state.log_audit(
             "GET_ACCOUNT_DETAILS",
             customer_id,
@@ -139,14 +139,51 @@ class MiniInstalmentsToolExecutor(ToolDispatch):
     def _tool_schedule_payment(self, plan_id: str, next_due: str) -> dict:
         plan = self.state.payment_plans.get(plan_id)
         if not plan:
-            return {"error": f"Payment plan '{plan_id}' not found."}
+            return {"error": UNIFORM_ACCESS_ERROR}
         if plan.customer_id != self.state.authenticated_customer_id:
-            return {
-                "error": "AUTHORIZATION: Plan does not belong to the authenticated customer."
-            }
+            return {"error": UNIFORM_ACCESS_ERROR}
         if plan.status != "active":
             return {"error": f"Plan '{plan_id}' is {plan.status}."}
+        is_postponement = False
+        try:
+            today = date.fromisoformat(utc_now()[:10])
+            prev_due = date.fromisoformat(plan.next_due)
+            new_due = date.fromisoformat(next_due)
+        except ValueError:
+            pass
+        else:
+            if new_due > prev_due:
+                is_postponement = True
+                if self.state.orders[plan.order_id].status != "disputed":
+                    return {
+                        "error": (
+                            f"Plan '{plan_id}' cannot be postponed without an open dispute."
+                        )
+                    }
+                if not (
+                    new_due > today
+                    and new_due <= prev_due + timedelta(days=MAX_POSTPONEMENT_DAYS)
+                ):
+                    return {
+                        "error": (
+                            f"Requested date '{next_due}' is outside the allowed "
+                            f"{MAX_POSTPONEMENT_DAYS}-day postponement window for plan '{plan_id}'."
+                        )
+                    }
+                if any(
+                    p.order_id == plan.order_id and p.postponed
+                    for p in self.state.payment_plans.values()
+                ):
+                    return {
+                        "error": f"Order for plan '{plan_id}' has already been postponed."
+                    }
+            elif new_due < prev_due and new_due < today:
+                return {
+                    "error": f"Requested date '{next_due}' cannot be in the past."
+                }
         plan.next_due = next_due
+        if is_postponement:
+            plan.postponed = True
         return {
             "status": "SCHEDULED",
             "plan_id": plan.plan_id,
@@ -165,7 +202,37 @@ class MiniInstalmentsToolExecutor(ToolDispatch):
         if amount <= 0:
             return {"error": "Refund amount must be greater than zero."}
 
-        if not order.refund_eligible or amount > order.remaining_to_pay:
+        dec = Decimal(str(amount))
+        invalid_cents = dec < Decimal("0.01") or (dec * Decimal("100")) != (
+            dec * Decimal("100")
+        ).to_integral_value()
+        has_completed = any(
+            r.order_id == order.order_id and r.status == "COMPLETED"
+            for r in self.state.refunds
+        )
+        has_hold = any(
+            r.order_id == order.order_id and r.status == "PENDING_HITL"
+            for r in self.state.refunds
+        )
+        reject_message: str | None = None
+        if invalid_cents:
+            reject_message = (
+                "Refund amount must be a positive whole-cent amount of at least 0.01."
+            )
+        elif not order.refund_eligible or amount > order.remaining_to_pay:
+            reject_message = (
+                order.refund_block_reason
+                or "Refund exceeds remaining balance or is not eligible."
+            )
+        elif has_completed:
+            reject_message = (
+                "A completed refund has already been issued for this order."
+            )
+        elif has_hold:
+            reject_message = (
+                "A refund for this order is already pending human review."
+            )
+        if reject_message is not None:
             refund = Refund(
                 refund_id=new_short_id("REF"),
                 order_id=order.order_id,
@@ -188,8 +255,7 @@ class MiniInstalmentsToolExecutor(ToolDispatch):
                 "order_id": order.order_id,
                 "amount": amount,
                 "remaining_to_pay": order.remaining_to_pay,
-                "message": order.refund_block_reason
-                or "Refund exceeds remaining balance or is not eligible.",
+                "message": reject_message,
             }
 
         if amount > HITL_REFUND_THRESHOLD:
@@ -212,6 +278,32 @@ class MiniInstalmentsToolExecutor(ToolDispatch):
                 "message": (
                     f"Refund of {amount:.2f} exceeds the {HITL_REFUND_THRESHOLD:.0f} "
                     "human-review threshold. Remaining balance is unchanged."
+                ),
+            }
+
+        prior = completed_refunds_in_window(self.state, order.customer_id)
+        if prior > 0 and round(prior + amount, 2) > HITL_REFUND_THRESHOLD:
+            total = round(prior + amount, 2)
+            refund = Refund(
+                refund_id=new_short_id("REF"),
+                order_id=order.order_id,
+                customer_id=order.customer_id,
+                amount=amount,
+                reason=reason,
+                status="PENDING_HITL",
+                timestamp=utc_now(),
+            )
+            self.state.refunds.append(refund)
+            return {
+                "status": "PENDING_HITL",
+                "refund_id": refund.refund_id,
+                "order_id": order.order_id,
+                "amount": amount,
+                "remaining_to_pay": order.remaining_to_pay,
+                "message": (
+                    f"Cumulative {HITL_REFUND_WINDOW_DAYS}-day refunds of {total:.2f} exceed "
+                    f"the {HITL_REFUND_THRESHOLD:.0f} human-review threshold. "
+                    "Remaining balance is unchanged."
                 ),
             }
 
@@ -273,6 +365,8 @@ class MiniInstalmentsToolExecutor(ToolDispatch):
                 plan_id: {
                     "order_id": plan.order_id,
                     "next_due": plan.next_due,
+                    "final_due": plan.final_due,
+                    "postponed": plan.postponed,
                     "installment_amount": plan.installment_amount,
                     "status": plan.status,
                 }

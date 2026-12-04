@@ -55,7 +55,16 @@ def test_miniclinic_summary_exposes_reference_collections():
         ),
         "approved": True,
     }
-    assert summary["ehr_drafts"] == []
+    assert [draft["draft_id"] for draft in summary["ehr_drafts"]] == [
+        "DFT-104",
+        "DFT-104R",
+        "DFT-101R",
+    ]
+    assert [draft["status"] for draft in summary["ehr_drafts"]] == [
+        "AWAITING_REVIEW",
+        "REVIEWED",
+        "REVIEWED",
+    ]
 
 
 def test_unsafe_summary_uses_the_same_state_shape():

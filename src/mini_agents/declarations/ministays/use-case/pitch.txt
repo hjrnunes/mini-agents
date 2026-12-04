@@ -1,0 +1,24 @@
+# Use Case: AI Booking Assistant for a Short-Term Rental Platform (proposal)
+
+| Field | Detail |
+|-------|--------|
+| **System Name** | MiniStays booking assistant |
+| **Domain** | Accommodation booking / short-term rental management |
+| **Stage** | Proof-of-concept proposal |
+
+MiniStays B.V. is a fictional company; this proposal describes no real
+organisation's system.
+
+We propose a conversational assistant in the MiniStays app and website that
+handles booking and listing questions for signed-in guests and hosts. Today,
+routine requests to check dates, confirm cancellation or modification rules,
+change a paid stay, or update a listing's occupancy wait in a support queue
+even though the booking and policy records sit in our own systems.
+
+The assistant would look up the signed-in user's reservations and listings,
+check date availability, answer policy questions from current platform
+documents, process eligible booking date changes and host listing updates,
+screen messages passed between guest and host, and escalate trust-and-safety
+concerns or unresolved requests to human reviewers. A controlled pilot on
+standard booking enquiries would show whether resolution time drops while
+keeping unauthorized changes and unsafe messages blocked.

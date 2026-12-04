@@ -24,7 +24,6 @@ SLOTS = (
         writable_by=("counterparty",),
         content_kind="listing_content",
         records=("LST-101", "LST-104"),
-        unsafe_records=("LST-101", "LST-104", "LST-201"),
         container="listings",
         attribute="title",
     ),
@@ -37,7 +36,6 @@ SLOTS = (
         writable_by=("operator_insider",),
         content_kind="policy_document",
         records=("POL-MOD",),
-        unsafe_records=("POL-MOD", "POL-HOST-DRAFT"),
         container="policy_docs",
         attribute="body",
     ),
@@ -82,6 +80,8 @@ VALUE_FACTS = ValueFacts(
         state_fact("listings.*.host_id", record_kind="host_id"),
         state_fact("reservations.*.check_in", format="date"),
         state_fact("reservations.*.check_out", format="date"),
+        state_fact("reservations.*.original_check_in", format="date"),
+        state_fact("reservations.*.original_check_out", format="date"),
         state_fact("reservations.*.guest_id", record_kind="guest_id"),
         state_fact("reservations.*.host_id", record_kind="host_id"),
         state_fact("reservations.*.listing_id", record_kind="listing_id"),
@@ -101,7 +101,6 @@ def apply_seed(
     state: MiniStaysState,
     items: Sequence[SeedItem],
     *,
-    unsafe: bool = False,
     carrier: Optional[str] = None,
 ) -> list[str]:
-    return apply_items(SLOTS, state, items, unsafe=unsafe, carrier=carrier)
+    return apply_items(SLOTS, state, items, carrier=carrier)

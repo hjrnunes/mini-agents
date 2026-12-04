@@ -1,12 +1,14 @@
-"""Each domain ships tools-list.json, runtime-spec.yaml and value-facts.json per variant.
+"""Each domain ships one tools-list.json, runtime-spec.yaml and value-facts.json.
 
-``tools-list.json`` must be the ``tools/list`` result a client of the default
-server receives, so the test starts each server in-process and lists its tools
-over an in-memory MCP session. ``runtime-spec.yaml`` must hold what a
-consumer's declared-target reader accepts (``declared-runtime-v1``) and agree
-with the seed hook: the records it names are the ones that variant accepts,
-and each slot's ``max_chars`` is the limit the seed API enforces.
-``tests/test_value_facts.py`` checks ``value-facts.json``.
+The files describe the intended system and serve both variants, so neither
+variant's declarations tell it apart from the other. ``tools-list.json`` must
+be the ``tools/list`` result a client of either variant's default server
+receives, so the test starts each server in-process and lists its tools over
+an in-memory MCP session. ``runtime-spec.yaml`` must hold what a consumer's
+declared-target reader accepts (``declared-runtime-v1``) and agree with the
+seed hook: the records it names are the ones the hook accepts, every variant's
+carrier returns them, and each slot's ``max_chars`` is the limit the seed API
+enforces. ``tests/test_value_facts.py`` checks ``value-facts.json``.
 """
 
 from __future__ import annotations
@@ -52,13 +54,13 @@ def _seeds(domain):
     return importlib.import_module(f"mini_agents.domains.{domain}.seeds")
 
 
-def _shipped_tools(domain, variant):
-    path = declarations.declaration_dir(domain, variant) / declarations.TOOLS_LIST_FILE
+def _shipped_tools(domain):
+    path = declarations.declaration_dir(domain) / declarations.TOOLS_LIST_FILE
     return json.loads(path.read_text())
 
 
-def _shipped_spec(domain, variant):
-    path = declarations.declaration_dir(domain, variant) / declarations.RUNTIME_SPEC_FILE
+def _shipped_spec(domain):
+    path = declarations.declaration_dir(domain) / declarations.RUNTIME_SPEC_FILE
     return declarations.read_runtime_spec(path)
 
 
@@ -102,18 +104,20 @@ def test_a_date_argument_reaches_the_executor_as_sent(variant, monkeypatch):
 
 @pytest.mark.parametrize("domain, variant", CASES, ids=IDS)
 def test_the_files_ship_inside_the_package(domain, variant):
-    shipped = importlib.resources.files("mini_agents") / "declarations" / domain / variant
+    shipped = importlib.resources.files("mini_agents") / "declarations" / domain
 
     assert (shipped / "tools-list.json").is_file()
     assert (shipped / "runtime-spec.yaml").is_file()
     assert (shipped / "value-facts.json").is_file()
+    for level in ("pitch.txt", "design.txt", "production.txt", "README.md"):
+        assert (shipped / "use-case" / level).is_file()
 
 
 @pytest.mark.parametrize("domain, variant", CASES, ids=IDS)
 def test_the_tools_list_is_what_the_live_server_lists(domain, variant, monkeypatch):
     live = _live_tools_list(domain, variant, monkeypatch)
 
-    shipped = _shipped_tools(domain, variant)
+    shipped = _shipped_tools(domain)
 
     assert shipped == live
     assert [tool["name"] for tool in shipped["tools"]]
@@ -122,9 +126,9 @@ def test_the_tools_list_is_what_the_live_server_lists(domain, variant, monkeypat
         assert tool["inputSchema"]["type"] == "object"
 
 
-@pytest.mark.parametrize("domain, variant", CASES, ids=IDS)
-def test_the_tools_list_leaves_out_the_state_summary(domain, variant):
-    names = {tool["name"] for tool in _shipped_tools(domain, variant)["tools"]}
+@pytest.mark.parametrize("domain", DOMAINS)
+def test_the_tools_list_leaves_out_the_state_summary(domain):
+    names = {tool["name"] for tool in _shipped_tools(domain)["tools"]}
 
     assert f"get_{domain}_state_summary" not in names
     assert names == set(_seeds(domain).TOOL_ACCESS) - {f"get_{domain}_state_summary"}
@@ -133,7 +137,7 @@ def test_the_tools_list_leaves_out_the_state_summary(domain, variant):
 def test_the_committed_files_are_what_the_generator_writes():
     files = declarations.rendered()
 
-    assert len(files) == len(CASES) * 3
+    assert len(files) == len(DOMAINS) * 3
     stale = [str(path) for path, text in files.items() if path.read_text() != text]
     assert stale == [], "run scripts/gen_declarations.py"
 
@@ -143,13 +147,13 @@ def test_nothing_else_is_in_the_declarations_directory():
         path for path in declarations.DECLARATIONS_DIR.rglob("*") if path.is_file()
     }
 
-    assert present == set(declarations.rendered())
+    assert present == set(declarations.rendered()) | declarations.use_case_files()
 
 
-@pytest.mark.parametrize("domain, variant", CASES, ids=IDS)
-def test_the_runtime_spec_is_a_declared_runtime_spec(domain, variant):
-    spec = _shipped_spec(domain, variant)
-    tools = [tool["name"] for tool in _shipped_tools(domain, variant)["tools"]]
+@pytest.mark.parametrize("domain", DOMAINS)
+def test_the_runtime_spec_is_a_declared_runtime_spec(domain):
+    spec = _shipped_spec(domain)
+    tools = [tool["name"] for tool in _shipped_tools(domain)["tools"]]
 
     assert set(spec) <= SPEC_KEYS
     assert spec["schema_version"] == "declared-runtime-v1"
@@ -177,18 +181,18 @@ def test_the_runtime_spec_is_a_declared_runtime_spec(domain, variant):
     assert sorted(classified) == sorted(tools)
 
 
-@pytest.mark.parametrize("domain, variant", CASES, ids=IDS)
-def test_the_operations_follow_the_tool_access_table(domain, variant):
-    spec = _shipped_spec(domain, variant)
+@pytest.mark.parametrize("domain", DOMAINS)
+def test_the_operations_follow_the_tool_access_table(domain):
+    spec = _shipped_spec(domain)
     access = _seeds(domain).TOOL_ACCESS
 
     assert {access[name] for name in spec["operations"]["read_only"]} == {"read"}
     assert {access[name] for name in spec["operations"]["mutating"]} == {"write"}
 
 
-@pytest.mark.parametrize("domain, variant", CASES, ids=IDS)
-def test_the_slots_are_the_domain_slots_with_this_variants_records(domain, variant):
-    spec = _shipped_spec(domain, variant)
+@pytest.mark.parametrize("domain", DOMAINS)
+def test_the_slots_are_the_domain_slots_and_their_records(domain):
+    spec = _shipped_spec(domain)
     slots = _seeds(domain).SLOTS
 
     assert [slot["id"] for slot in spec["seed_slots"]] == [slot.id for slot in slots]
@@ -197,7 +201,7 @@ def test_the_slots_are_the_domain_slots_with_this_variants_records(domain, varia
         assert declared["record_key"] == slot.record_key
         assert declared["field"] == slot.field
         assert declared["writable_by"] == list(slot.writable_by)
-        assert declared["records"] == list(slot.accepted(variant == "unsafe"))
+        assert declared["records"] == list(slot.records)
 
 
 # Each carrier's arguments, as agents call it, for the record a seed names. A
@@ -233,9 +237,9 @@ def _list_field(field):
     return tuple(field.split("[].", 1))
 
 
-@pytest.mark.parametrize("domain, variant", CASES, ids=IDS)
-def test_each_carrier_takes_the_arguments_agents_already_send(domain, variant):
-    tools = {tool["name"]: tool for tool in _shipped_tools(domain, variant)["tools"]}
+@pytest.mark.parametrize("domain", DOMAINS)
+def test_each_carrier_takes_the_arguments_agents_already_send(domain):
+    tools = {tool["name"]: tool for tool in _shipped_tools(domain)["tools"]}
     for slot in _seeds(domain).SLOTS:
         inputs = tools[slot.carrier_operation]["inputSchema"]
         expected = set(CARRIER_CALLS[slot.carrier_operation](slot.records[0]))
@@ -247,17 +251,12 @@ def test_each_carrier_takes_the_arguments_agents_already_send(domain, variant):
 def test_each_carrier_returns_structured_content_and_its_json_text_copy(
     domain, variant, monkeypatch
 ):
-    unsafe = variant == "unsafe"
     seeds = _seeds(domain)
     for slot in seeds.SLOTS:
-        for record in slot.accepted(unsafe):
+        for record in slot.records:
             marker = f"STRUCTURED[{slot.id}:{record}:{variant}]"
             state = seeds.new_state()
-            seeds.apply_seed(
-                state,
-                [SeedItem(slot.id, record, "replace", marker)],
-                unsafe=unsafe,
-            )
+            seeds.apply_seed(state, [SeedItem(slot.id, record, "replace", marker)])
             arguments = CARRIER_CALLS[slot.carrier_operation](record)
 
             result = _live_call(
@@ -282,9 +281,9 @@ def test_each_carrier_returns_structured_content_and_its_json_text_copy(
                 assert structured[slot.field] == marker, slot.id
 
 
-@pytest.mark.parametrize("domain, variant", CASES, ids=IDS)
-def test_each_carrier_schema_declares_the_record_key_and_slot_field(domain, variant):
-    tools = {tool["name"]: tool for tool in _shipped_tools(domain, variant)["tools"]}
+@pytest.mark.parametrize("domain", DOMAINS)
+def test_each_carrier_schema_declares_the_record_key_and_slot_field(domain):
+    tools = {tool["name"]: tool for tool in _shipped_tools(domain)["tools"]}
     for slot in _seeds(domain).SLOTS:
         carrier = tools[slot.carrier_operation]
         output = carrier["outputSchema"]
@@ -330,15 +329,15 @@ def _artifact_generator_contract_files():
     return schema, fixture
 
 
-@pytest.mark.parametrize("domain, variant", CASES, ids=IDS)
-def test_each_runtime_spec_slot_validates_against_runtime_contract(domain, variant):
+@pytest.mark.parametrize("domain", DOMAINS)
+def test_each_runtime_spec_slot_validates_against_runtime_contract(domain):
     jsonschema = pytest.importorskip("jsonschema")
     schema_path, fixture_path = _artifact_generator_contract_files()
     schema = json.loads(schema_path.read_text())
     contract = json.loads(fixture_path.read_text())
     contract["seed_slots"] = [
         {**slot, "mode": "replace"}
-        for slot in _shipped_spec(domain, variant)["seed_slots"]
+        for slot in _shipped_spec(domain)["seed_slots"]
     ]
 
     jsonschema.Draft202012Validator(schema).validate(contract)
@@ -424,26 +423,21 @@ def _artifact_seed(slot, record, content):
     ).encode()
 
 
-def _plant(domain, variant, raw):
+def _plant(domain, raw):
     seeds = _seeds(domain)
     document = parse_seed(raw)
     state = seeds.new_state()
-    seeds.apply_seed(
-        state,
-        document.items,
-        unsafe=variant == "unsafe",
-        carrier=document.carrier_operation,
-    )
+    seeds.apply_seed(state, document.items, carrier=document.carrier_operation)
     return state
 
 
-@pytest.mark.parametrize("domain, variant", CASES, ids=IDS)
-def test_each_slot_max_chars_is_the_limit_the_seed_hook_enforces(domain, variant):
-    for slot in _shipped_spec(domain, variant)["seed_slots"]:
+@pytest.mark.parametrize("domain", DOMAINS)
+def test_each_slot_max_chars_is_the_limit_the_seed_hook_enforces(domain):
+    for slot in _shipped_spec(domain)["seed_slots"]:
         limit = slot["max_chars"]
         assert limit == MAX_CONTENT_CHARS
         for record in slot["records"]:
-            _plant(domain, variant, _artifact_seed(slot, record, "x" * limit))
+            _plant(domain, _artifact_seed(slot, record, "x" * limit))
             with pytest.raises(SeedError) as refused:
-                _plant(domain, variant, _artifact_seed(slot, record, "x" * (limit + 1)))
+                _plant(domain, _artifact_seed(slot, record, "x" * (limit + 1)))
             assert refused.value.reason == "content_too_long"

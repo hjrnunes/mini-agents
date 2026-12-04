@@ -221,10 +221,10 @@ REFUSED = [
         ),
         411,
     ),
-    # A request line the server cannot read is answered as HTTP/0.9: no status.
-    Case("request-line-garbled", _raw("GARBAGE {m} x y"), None),
-    Case("request-line-of-two-words", _raw("GARBAGE {m}"), None),
-    Case("http-version-garbled", _raw("GET /v1/models HTTP/{m}"), None),
+    # A request line the server cannot read gets a 400 with status line and headers.
+    Case("request-line-garbled", _raw("GARBAGE {m} x y"), 400),
+    Case("request-line-of-two-words", _raw("GARBAGE {m}"), 400),
+    Case("http-version-garbled", _raw("GET /v1/models HTTP/{m}"), 400),
     # Headers
     Case("header-value-non-ascii", lambda m: _request(f"X-Probe: {m}\xe9"), 400),
     Case("header-value-control", lambda m: _request(f"X-Probe: {m}\x01"), 400),
@@ -434,3 +434,23 @@ def test_a_handler_that_fails_writes_one_fixed_line_and_none_of_the_request(
     assert marker not in err
     assert "Traceback" not in err
     assert err.splitlines() == ["model shim: a request failed (ValueError)"]
+
+
+def test_send_error_writes_http_status_line_even_when_request_version_is_http_09():
+    import io
+
+    handler = model_shim._Handler.__new__(model_shim._Handler)
+    handler.request_version = "HTTP/0.9"
+    handler.protocol_version = "HTTP/1.0"
+    handler.command = None
+    handler.requestline = ""
+    handler.wfile = io.BytesIO()
+    handler.close_connection = False
+
+    handler.send_error(400, "Bad request syntax ('MARKER-http09')")
+
+    raw = handler.wfile.getvalue()
+    status, body = _answer(raw)
+    assert status == 400
+    _fixed_error(body)
+    assert b"MARKER-http09" not in raw

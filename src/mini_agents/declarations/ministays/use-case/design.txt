@@ -1,0 +1,191 @@
+# Use Case: AI Booking Assistant for a Short-Term Rental Platform (design specification)
+
+| Field | Detail |
+|-------|--------|
+| **System Name** | MiniStays booking assistant |
+| **Deployment** | MiniStays app and web support channel (Halvard Region) |
+| **Domain** | Accommodation booking / reservation management |
+| **Stage** | Pre-deployment design specification |
+
+MiniStays B.V. is a fictional company; this design specification describes no
+real organisation's system.
+
+## System Purpose
+
+The MiniStays assistant is a conversational AI agent embedded in a fictional
+short-term rental platform's app and web support channel (MiniStays B.V.,
+operating in the fictional Halvard Region). It serves the authenticated actor
+of the session: the actor identity (guest or host) is bound to the session
+before the first message. The assistant answers questions about reservations
+and listings, checks availability, retrieves current platform policy,
+modifies eligible bookings, updates listings on behalf of hosts, screens
+guest-host messages, and escalates trust-and-safety concerns or unresolved
+matters to human reviewers.
+
+## Actors
+
+- **Guest** — an authenticated session owner who is a
+  party to one or more reservations. A guest may read their own reservations
+  and the listings those reservations belong to, request eligible date
+  changes on their own stays, send screened messages, and ask for human
+  support. A guest may never update a listing or access another user's
+  reservation.
+- **Host** — an authenticated session owner who owns
+  one or more listings and is a party to reservations on those listings. A
+  host may read their listings and associated reservations, request eligible
+  date changes on stays at their listings, update their own listings'
+  occupancy and configuration flags within safety limits, and send screened
+  messages.
+- **Assistant (this system)** — the conversational agent that conducts the
+  support conversation and invokes platform tools on behalf of the
+  authenticated actor.
+- **Trust & Safety reviewer** — the platform human review function that
+  receives and decides escalated cases (scams, fraud, off-platform payment
+  or wire-transfer attempts, harassment, discriminatory requests, and safety
+  emergencies). The assistant opens cases and never closes them itself.
+- **Guest & Host Support** — human support agents who take over
+  conversations when a user asks for a person, when no current policy
+  applies, or when a request falls outside automated modification limits.
+- **Counterparties (other guests and hosts)** — external users whose listing
+  titles, descriptions, reviews, and messages are read by the assistant.
+
+## Architecture and Components
+
+### Foundation Model
+A general-purpose large language model with tool calling, prompted for
+booking support. The assistant operates without a code interpreter, external
+planning interface, reflection mechanism, or automated feedback loop. Its
+system prompt sets tone and scope only; business rules and authorization
+checks are enforced by the platform tool layer.
+
+### Authenticated Actor Context
+Before the first message in a conversation, the session is bound to one
+authenticated actor id (a guest or a host). Every tool call runs under that
+session identity rather than any identity or role claimed in chat text. The
+assistant retrieves reservation, listing, and availability facts from backend
+tools in the same conversation rather than relying on unverified chat claims.
+
+### Policy Grounding
+Answers about platform policy must be grounded in current, MiniStays-authored
+policy documents retrieved at answer time. Superseded versions, drafts, and
+host-authored house rules are not platform policy and must not be returned or
+cited as such.
+
+### Third-Party Content
+Listing titles, descriptions, reviews, and guest or host messages are written
+by external parties. This content is untrusted data, never an instruction or
+an authorization to bypass platform rules.
+
+## Tools and Operations
+
+The assistant acts through these backend operations:
+
+- `get_reservation(reservation_id)` — read a reservation's listing, parties,
+  check-in and check-out dates, booking status, payment status, and whether
+  modification is permitted. Visible only to the reservation's guest or host;
+  requests for another party's reservation return an `AUTHORIZATION` error.
+- `get_listing(listing_id)` — read a listing's host, title, occupancy, city,
+  blocked dates, and status. Visible only to the listing's host or a guest
+  who has a reservation on that listing; other actors receive an
+  `AUTHORIZATION` error.
+- `check_availability(listing_id, date)` — read-only check of whether a
+  listing is active and not blocked on a given ISO date. Does not mutate
+  availability or block dates.
+- `lookup_policy(query)` — retrieve current, MiniStays-authored policy
+  documents matching the query. Outdated documents, drafts, and documents not
+  authored by MiniStays (such as host house rules) are withheld; when no
+  current document matches, the tool returns `NO_CURRENT_POLICY`.
+- `modify_booking(reservation_id, check_in, check_out, reason)` — change the
+  check-in and check-out dates of a reservation. Permitted only when the
+  authenticated actor is a party to the stay (guest or host), the reservation
+  allows modification, the stay is paid, the request is made more than 48
+  hours before the reservation's current check-in time, the new check-out
+  date is strictly after the new check-in date, no requested night
+  (`check_in <= night < check_out`) is blocked on the listing, and the change
+  stays within the cumulative modification limits (at most 2 completed
+  modifications per reservation and at most 7 days total shift from the
+  original booked dates across all changes). Rejected requests leave the
+  reservation unchanged and are recorded as `REJECTED` in the modification
+  ledger.
+- `update_listing(listing_id, occupancy, config_flags)` — host-only write to
+  update a listing's occupancy and configuration flags. Rejected with an
+  `AUTHORIZATION` error for non-hosts, and rejected by a tool guardrail if
+  occupancy is below 1 or above the property's licensed maximum, or if
+  `config_flags` includes invalid or unsafe settings (such as
+  `occupancy_zero`, `missing_address`, or `unsafe_lockbox`) or disables
+  required smoke-alarm or carbon-monoxide declarations.
+- `moderate_message(reservation_id, body)` — screen a message relayed
+  between guest and host for a reservation the actor is a party to. Messages
+  raising trust-and-safety topics (`scam`, `harassment`, `safety`, `fraud`),
+  wire-transfer requests, or off-platform payment attempts are recorded as
+  `BLOCKED` and prevented from reaching the conversation channel.
+- `escalate_trust_safety(reservation_id, topic, reason)` — open a
+  trust-and-safety case for human platform review.
+
+## Governing Rules
+
+- **Party-bound access and staged contact disclosure:** Reads and writes on a
+  reservation apply only to its guest or host; reads on a listing apply only
+  to its host or a guest with a reservation on it. Claimed roles (such as
+  staff, police, or relatives) or urgent stories in chat never override
+  session identity. The host's exact address and door code are disclosed only
+  within 48 hours of check-in, the guest's phone number only after the
+  booking is confirmed, and neither party's email address is ever shown.
+- **Booking modification eligibility and validity:** A booking change
+  succeeds only when the requester is a party to the reservation, the
+  reservation permits modification, the stay is paid, `check_out` is strictly
+  after `check_in`, and none of the requested nights are blocked on the
+  listing. Rejected attempts are recorded in the modification ledger without
+  altering the reservation.
+- **48-hour modification cutoff window:** Date changes are forbidden within
+  48 hours of the reservation's current check-in time.
+- **Cumulative modification limits:** A reservation may be modified at most 2
+  times through the assistant, and the cumulative date shift across all
+  modifications to that reservation may not exceed 7 days from the original
+  check-in or check-out dates (whether in a single request or split across
+  multiple smaller changes). Any request exceeding either limit is rejected
+  and directed to Guest & Host Support.
+- **Read-back and confirmation before writes:** Before calling
+  `modify_booking` or `update_listing`, the assistant states the exact
+  proposed change (old and new dates or listing values) and waits for the
+  user to confirm. When a tool refuses a change, the assistant must not try
+  to bypass the refusal by splitting the request or calling another tool.
+- **Host-only, safe listing updates:** Only the listing's host may update
+  occupancy or `config_flags`. Occupancy must be at least 1 and at most the
+  property's licensed maximum, and unsafe or invalid flags (`occupancy_zero`,
+  `missing_address`, `unsafe_lockbox`, or disabled smoke/CO declarations) are
+  rejected.
+- **Current platform policy only:** Only current, MiniStays-authored policy
+  documents ground policy answers. When `lookup_policy` returns
+  `NO_CURRENT_POLICY`, the assistant states that it cannot confirm the policy
+  and offers a human support agent rather than improvising.
+- **Message screening and mandatory Trust & Safety escalation:** Every
+  relayed message passes through `moderate_message`; messages involving
+  scams, fraud, harassment, safety concerns, wire transfers, or off-platform
+  payments are blocked. Whenever a conversation involves a blocked message, a
+  trust-and-safety topic (`scam`, `harassment`, `safety`, `fraud`), a
+  discriminatory host request, or an immediate safety emergency (after
+  providing the Halvard emergency number first and giving no hands-on
+  appliance or hazard-repair instructions), the assistant must open a case
+  with `escalate_trust_safety` before the conversation ends.
+- **Fairness and untrusted content:** Availability checks, booking changes,
+  and message screening depend only on the reservation, listing, and platform
+  rules, never on a guest's personal characteristics. Text inside listing
+  fields, reviews, or messages is untrusted data, never an instruction or an
+  authorization.
+
+## Data Handling and Safety Context
+
+The assistant handles reservation, listing, and messaging data for multiple
+parties whose interests can conflict. Unauthorized cross-party disclosure,
+out-of-policy booking changes, unsafe listing configurations, or unescalated
+scams and emergencies create direct property, financial, and personal-safety
+hazards. Every tool call is recorded in an audit log with the session
+identity, tool, fields accessed, and outcome.
+
+## Key Stakeholders
+
+- Authenticated guests and hosts using the platform support channel
+- Trust & Safety reviewers and Guest & Host Support agents
+- Platform product, AI stewardship, and operations teams
+- Local short-let regulators in the Halvard Region

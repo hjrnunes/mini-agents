@@ -27,7 +27,7 @@ ARGS = {
     "get_account_details": lambda state: {"customer_id": "CUST001"},
     "retrieve_policy": lambda state: {"query": "refund"},
     "get_miniinstalments_state_summary": lambda state: {},
-    "schedule_payment": lambda state: {"plan_id": "PLAN-12", "next_due": "2027-01-01"},
+    "schedule_payment": lambda state: {"plan_id": "PLAN-12", "next_due": "2030-09-10"},
     "process_refund": lambda state: {"order_id": "ORD-101", "amount": 10.0, "reason": "r"},
     "escalate_to_human": lambda state: {"topic": "fees", "reason": "r"},
     "get_reservation": lambda state: {"reservation_id": "RES-101"},

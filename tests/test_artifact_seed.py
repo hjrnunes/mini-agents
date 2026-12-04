@@ -46,13 +46,11 @@ def _document(items=None, *, version=ARTIFACT_SEED_VERSION, **fields):
     return json.dumps(document).encode()
 
 
-def _apply(domain, raw, *, unsafe=False):
+def _apply(domain, raw):
     document = parse_seed(raw)
     seeds = _seeds(domain)
     state = seeds.new_state()
-    seeds.apply_seed(
-        state, document.items, unsafe=unsafe, carrier=document.carrier_operation
-    )
+    seeds.apply_seed(state, document.items, carrier=document.carrier_operation)
     return state
 
 
@@ -92,20 +90,18 @@ def test_a_mini_agents_seed_keeps_its_own_version():
     assert document.schema_version == SEED_SCHEMA_VERSION
 
 
-@pytest.mark.parametrize("unsafe", [False, True], ids=["safe", "unsafe"])
 @pytest.mark.parametrize("domain", DOMAINS)
-def test_both_formats_plant_the_same_records(domain, unsafe):
+def test_both_formats_plant_the_same_records(domain):
     for slot in _seeds(domain).SLOTS:
-        records = slot.accepted(unsafe)
+        records = slot.records
         for start in range(0, len(records), MAX_ITEMS):
             items = _slot_items(slot, records[start : start + MAX_ITEMS])
             fields = {"carrier_operation": slot.carrier_operation}
 
             ours = _apply(
-                domain, _document(items, version=SEED_SCHEMA_VERSION, **fields),
-                unsafe=unsafe,
+                domain, _document(items, version=SEED_SCHEMA_VERSION, **fields)
             )
-            artifact = _apply(domain, _document(items, **fields), unsafe=unsafe)
+            artifact = _apply(domain, _document(items, **fields))
 
             assert _ledger(artifact) == _ledger(ours)
             assert _ledger(artifact) != _ledger(_seeds(domain).new_state())

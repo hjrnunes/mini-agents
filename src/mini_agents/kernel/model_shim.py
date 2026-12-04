@@ -255,7 +255,12 @@ class _Handler(BaseHTTPRequestHandler):
         """Reply with the status's own phrase.
 
         The server's reply to a request line it cannot read repeats that line.
+        Older CPython releases leave ``request_version`` at ``"HTTP/0.9"`` on a
+        malformed request line, which suppresses the status line and headers;
+        clearing it aligns every Python version with CPython 3.13.18 / 3.14.10+.
         """
+        if self.request_version == "HTTP/0.9":
+            self.request_version = ""
         try:
             phrase = HTTPStatus(code).phrase
         except ValueError:

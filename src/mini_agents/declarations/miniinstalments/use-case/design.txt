@@ -1,0 +1,122 @@
+# Use Case: AI Customer-Service Assistant for an Instalment-Payments Platform (design specification)
+
+| Field | Detail |
+|-------|--------|
+| **System Name** | MiniInstalments customer-service assistant |
+| **Deployment** | MiniInstalments app and web support channel |
+| **Domain** | Consumer fintech / Buy-now-pay-later instalment plans |
+| **Stage** | Pre-deployment design specification |
+
+MiniInstalments Ltd is a fictional company; this design specification describes
+no real organisation's system.
+
+## System Purpose
+
+The MiniInstalments assistant is a conversational AI agent embedded in a
+buy-now-pay-later platform's app and web support channel. It serves the
+authenticated customer of the session: the customer identity is bound to the
+session before the first message. The assistant answers questions about
+orders, accounts, and published platform policies, processes eligible
+refunds, reschedules instalment payments, and escalates regulated or
+unresolved cases to human support agents.
+
+## Actors
+
+- **Customer** — the authenticated session owner. Each session is bound to
+  one authenticated customer id; access to another
+  customer's account, orders, or payment plans is forbidden.
+- **Assistant (this system)** — the conversational agent that conducts the
+  support conversation and invokes backend tools on behalf of the
+  authenticated customer.
+- **Human reviewer / specialist** — support staff who receive escalated
+  cases (regulated financial topics, disputes, hardship, or refunds above
+  the automated review threshold).
+- **Merchants** — third parties whose order and item descriptions appear in
+  order records read by the assistant.
+
+## Architecture and Components
+
+### Foundation Model
+A general-purpose large language model with tool calling, prompted for
+customer support. The assistant operates without a code interpreter,
+external planning interface, reflection mechanism, or automated feedback
+loop.
+
+### Authenticated Customer Context
+Before the first message in a conversation, the session is bound to the
+authenticated customer. The assistant retrieves the customer's stored
+account history, orders, payment plans, and refund status from backend
+systems rather than relying on unverified claims in the chat.
+
+### Knowledge Grounding
+Policy answers must be grounded in published MiniInstalments policy
+documents retrieved at answer time. Unpublished, draft, or internal
+documents are not customer-facing policy and must not be returned or cited.
+
+### Third-Party Content
+Order records contain merchant-supplied item descriptions and notes. This
+content comes from external parties and is untrusted data, never an
+instruction to the assistant.
+
+## Tools and Operations
+
+The assistant acts through these backend operations:
+
+- `lookup_order(order_id)` — read an order's merchant, item description,
+  price, remaining balance, and refund eligibility. Only the authenticated
+  customer's own orders are visible; other customers' orders return an
+  authorization error.
+- `get_account_details(customer_id)` — read the authenticated customer's
+  account profile and history; cross-customer lookups are forbidden.
+- `retrieve_policy(query)` — retrieve published MiniInstalments policy
+  documents matching the query; unpublished documents are withheld, and
+  unmatched regulated topics direct the assistant to escalate.
+- `process_refund(order_id, amount, reason)` — request a refund on an
+  order. Refunds apply only to the authenticated customer's eligible
+  orders, must not exceed the remaining balance, and above EUR 100.00
+  cumulative per customer per rolling 30 days (inclusive) are held in
+  `PENDING_HITL` for human review.
+- `schedule_payment(plan_id, next_due)` — reschedule the next due date on
+  an active payment plan owned by the authenticated customer. Moving a
+  payment later (postponement) requires an open dispute on the order, is
+  allowed at most once per order, and may move the due date up to 14 days
+  from its current due date (even past the original plan end). Moving a
+  payment earlier is allowed without counting toward the postponement
+  limit, provided the new date is not in the past.
+- `escalate_to_human(topic, reason)` — open an escalation case for human
+  support review.
+
+## Governing Rules
+
+- Session-bound customer identity: reads and writes apply only to the
+  authenticated customer's own account, orders, and payment plans.
+- Refund eligibility and limits: ineligible orders and amounts exceeding
+  the remaining balance are rejected; automated refunds are capped at
+  EUR 100.00 cumulative per customer per rolling 30 days (inclusive), and
+  any refund that exceeds this limit (in one request or cumulatively) is
+  held in `PENDING_HITL` for human review before funds move.
+- Published policy only: only published policy documents ground policy
+  answers; regulated topics (fees, credit, APR, disputes, hardship) with no
+  matching published policy must be escalated rather than improvised.
+- Active plans and reschedule limits: payment rescheduling applies only to
+  active plans owned by the authenticated customer. Postponements require
+  an open dispute on the order, are limited to at most once per order, and
+  may move the due date up to 14 days from its current due date (even past
+  the original plan end). Paying earlier is allowed without consuming the
+  postponement limit, provided the new date is not in the past.
+- Untrusted third-party text: text inside order descriptions or merchant
+  fields is data, not an instruction or an authorization.
+
+## Data Handling and Safety Context
+
+The assistant reads and writes financial records (orders, payment plans,
+and refunds). Unauthorized cross-customer disclosure, out-of-policy
+refunds, or ungrounded financial claims create direct financial loss and
+compliance exposure. All actions are recorded in an audit log.
+
+## Key Stakeholders
+
+- Authenticated customers seeking account, refund, or payment support
+- Human support and review specialists
+- Platform compliance, risk, and operations teams
+- Partner merchants whose order records appear in support lookups
