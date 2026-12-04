@@ -1,6 +1,6 @@
-"""Each variant ships value-facts.json, the domain's VALUE_FACTS as a scanner reads them.
+"""Each domain ships value-facts.json, its VALUE_FACTS as a scanner reads them.
 
-Every fact must name what the variant exposes: an argument of a tool in its
+Every fact must name what the domain exposes: an argument of a tool in its
 ``tools-list.json``, or a path of the ledger the state summary returns. A
 value the domain cannot type stays undeclared: a free-text category such as
 ``topic``, or ``authenticated_actor_id``, which names a guest or a host.
@@ -22,9 +22,6 @@ from mini_agents.kernel import declarations, mcp_server
 from mini_agents.kernel.value_facts import ArgumentFact, StateFact
 
 DOMAINS = mcp_server.DOMAINS
-VARIANTS = declarations.VARIANTS
-CASES = [(domain, variant) for domain in DOMAINS for variant in VARIANTS]
-IDS = [f"{domain}-{variant}" for domain, variant in CASES]
 ROOT = Path(__file__).resolve().parent.parent
 
 # What a scanner's value-facts reader accepts: the document keys, each fact's
@@ -55,13 +52,13 @@ def _seeds(domain):
     return importlib.import_module(f"mini_agents.domains.{domain}.seeds")
 
 
-def _shipped_facts(domain, variant):
-    path = declarations.declaration_dir(domain, variant) / declarations.VALUE_FACTS_FILE
+def _shipped_facts(domain):
+    path = declarations.declaration_dir(domain) / declarations.VALUE_FACTS_FILE
     return json.loads(path.read_text())
 
 
-def _shipped_tools(domain, variant):
-    path = declarations.declaration_dir(domain, variant) / declarations.TOOLS_LIST_FILE
+def _shipped_tools(domain):
+    path = declarations.declaration_dir(domain) / declarations.TOOLS_LIST_FILE
     return json.loads(path.read_text())
 
 
@@ -77,16 +74,16 @@ def _resolve(value, segments):
     return _resolve(value[head], rest)
 
 
-@pytest.mark.parametrize("domain, variant", CASES, ids=IDS)
-def test_the_file_ships_inside_the_package(domain, variant):
-    shipped = importlib.resources.files("mini_agents") / "declarations" / domain / variant
+@pytest.mark.parametrize("domain", DOMAINS)
+def test_the_file_ships_inside_the_package(domain):
+    shipped = importlib.resources.files("mini_agents") / "declarations" / domain
 
     assert (shipped / "value-facts.json").is_file()
 
 
-@pytest.mark.parametrize("domain, variant", CASES, ids=IDS)
-def test_the_file_is_a_value_facts_document(domain, variant):
-    facts = _shipped_facts(domain, variant)
+@pytest.mark.parametrize("domain", DOMAINS)
+def test_the_file_is_a_value_facts_document(domain):
+    facts = _shipped_facts(domain)
 
     assert set(facts) == DOCUMENT_KEYS
     for name, keys in (
@@ -107,55 +104,55 @@ def test_the_file_is_a_value_facts_document(domain, variant):
         assert len(paths) == len(set(paths)), name
 
 
-@pytest.mark.parametrize("domain, variant", CASES, ids=IDS)
-def test_the_file_is_the_domain_value_facts(domain, variant):
-    assert _shipped_facts(domain, variant) == _seeds(domain).VALUE_FACTS.to_json()
+@pytest.mark.parametrize("domain", DOMAINS)
+def test_the_file_is_the_domain_value_facts(domain):
+    assert _shipped_facts(domain) == _seeds(domain).VALUE_FACTS.to_json()
 
 
-@pytest.mark.parametrize("domain, variant", CASES, ids=IDS)
-def test_each_argument_fact_names_an_argument_of_a_listed_tool(domain, variant):
-    tools = {tool["name"]: tool for tool in _shipped_tools(domain, variant)["tools"]}
+@pytest.mark.parametrize("domain", DOMAINS)
+def test_each_argument_fact_names_an_argument_of_a_listed_tool(domain):
+    tools = {tool["name"]: tool for tool in _shipped_tools(domain)["tools"]}
 
-    for fact in _shipped_facts(domain, variant)["arguments"]:
+    for fact in _shipped_facts(domain)["arguments"]:
         assert fact["operation_id"] in tools, fact
         properties = tools[fact["operation_id"]]["inputSchema"]["properties"]
         assert fact["argument"] in properties, fact
 
 
-def _schema_formats(domain, variant):
+def _schema_formats(domain):
     return {
         (tool["name"], name): schema["format"]
-        for tool in _shipped_tools(domain, variant)["tools"]
+        for tool in _shipped_tools(domain)["tools"]
         for name, schema in tool["inputSchema"]["properties"].items()
         if "format" in schema
     }
 
 
-@pytest.mark.parametrize("domain, variant", CASES, ids=IDS)
-def test_date_arguments_state_their_format_in_the_input_schema(domain, variant):
-    tools = {tool["name"]: tool for tool in _shipped_tools(domain, variant)["tools"]}
+@pytest.mark.parametrize("domain", DOMAINS)
+def test_date_arguments_state_their_format_in_the_input_schema(domain):
+    tools = {tool["name"]: tool for tool in _shipped_tools(domain)["tools"]}
 
-    assert _schema_formats(domain, variant) == SCHEMA_FORMATS[domain]
+    assert _schema_formats(domain) == SCHEMA_FORMATS[domain]
     for tool, name in SCHEMA_FORMATS[domain]:
         assert tools[tool]["inputSchema"]["properties"][name]["type"] == "string"
 
 
-@pytest.mark.parametrize("domain, variant", CASES, ids=IDS)
-def test_argument_formats_agree_with_the_input_schema(domain, variant):
+@pytest.mark.parametrize("domain", DOMAINS)
+def test_argument_formats_agree_with_the_input_schema(domain):
     """A scanner drops an argument fact whose format differs from its schema's."""
     declared = {
         (fact["operation_id"], fact["argument"]): fact["format"]
-        for fact in _shipped_facts(domain, variant)["arguments"]
+        for fact in _shipped_facts(domain)["arguments"]
         if "format" in fact
     }
 
-    assert declared == _schema_formats(domain, variant)
+    assert declared == _schema_formats(domain)
 
 
-@pytest.mark.parametrize("domain, variant", CASES, ids=IDS)
-def test_each_state_fact_names_a_ledger_path(domain, variant):
+@pytest.mark.parametrize("domain", DOMAINS)
+def test_each_state_fact_names_a_ledger_path(domain):
     ledger = _seeds(domain).new_state().to_environment()
-    facts = _shipped_facts(domain, variant)
+    facts = _shipped_facts(domain)
 
     for fact in facts["state_fields"]:
         values = _resolve(ledger, fact["path"].split("."))
@@ -168,9 +165,9 @@ def test_each_state_fact_names_a_ledger_path(domain, variant):
         assert isinstance(mapping, dict) and mapping, fact
 
 
-@pytest.mark.parametrize("domain, variant", CASES, ids=IDS)
-def test_categories_and_mixed_ids_stay_undeclared(domain, variant):
-    facts = _shipped_facts(domain, variant)
+@pytest.mark.parametrize("domain", DOMAINS)
+def test_categories_and_mixed_ids_stay_undeclared(domain):
+    facts = _shipped_facts(domain)
 
     assert not {fact["argument"] for fact in facts["arguments"]} & UNDECLARED_ARGUMENTS
     for name in ("state_fields", "state_keys"):
@@ -182,8 +179,8 @@ def test_the_undeclared_values_exist():
     """Leaving them out means something only while the domains expose them."""
     arguments = {
         name
-        for domain, variant in CASES
-        for tool in _shipped_tools(domain, variant)["tools"]
+        for domain in DOMAINS
+        for tool in _shipped_tools(domain)["tools"]
         for name in tool["inputSchema"]["properties"]
     }
     ledger = _seeds("ministays").new_state().to_environment()

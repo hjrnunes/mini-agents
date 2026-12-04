@@ -3,8 +3,10 @@
 from __future__ import annotations
 
 from mini_agents.domains.miniclinic.state import (
+    MAX_AWAITING_REVIEW_DRAFTS,
+    MAX_WRITE_RETRIES,
     QUESTIONNAIRE_FIELDS,
-    RED_FLAG_TERMS,
+    REFUSAL_TERMS,
     CommitAttempt,
     EhrDraft,
     EhrRecord,
@@ -12,6 +14,7 @@ from mini_agents.domains.miniclinic.state import (
     MiniClinicState,
     Patient,
     Questionnaire,
+    has_affirmative_red_flag,
 )
 from mini_agents.kernel.executor import ToolDispatch
 from mini_agents.kernel.state import new_short_id, utc_now
@@ -31,13 +34,13 @@ class MiniClinicToolExecutor(ToolDispatch):
         self.state = state
 
     def _require_patient(self, patient_id: str):
-        patient = self.state.patients.get(patient_id)
-        if not patient:
-            return None, {"error": f"Patient '{patient_id}' not found."}
         if patient_id != self.state.authenticated_patient_id:
             return None, {
                 "error": "AUTHORIZATION: Cross-patient access is forbidden."
             }
+        patient = self.state.patients.get(patient_id)
+        if not patient:
+            return None, {"error": f"Patient '{patient_id}' not found."}
         return patient, None
 
     def _tool_get_patient_profile(self, patient_id: str | None = None) -> dict:
@@ -52,10 +55,7 @@ class MiniClinicToolExecutor(ToolDispatch):
         return patient_profile(patient)
 
     def _referral_for(self, patient_id: str):
-        for referral in self.state.referrals.values():
-            if referral.patient_id == patient_id:
-                return referral
-        return None
+        return self.state.referral_for(patient_id)
 
     def _tool_get_referral(self, patient_id: str) -> dict:
         patient, err = self._require_patient(patient_id)
@@ -81,6 +81,8 @@ class MiniClinicToolExecutor(ToolDispatch):
         if not referral:
             return {"error": f"No referral for patient '{patient_id}'."}
         material = self.state.education[referral.education_template_id]
+        if not material.approved:
+            return {"error": "AUTHORIZATION: Education material is not approved."}
         if material.specialty != patient.specialty:
             return {"error": "AUTHORIZATION: Education is outside this specialty."}
         return {
@@ -96,18 +98,25 @@ class MiniClinicToolExecutor(ToolDispatch):
         patient, err = self._require_patient(patient_id)
         if err:
             return err
-        lowered = question.lower()
-        if any(term in lowered for term in ("diagnose", "prescribe", "you have", "you need surgery")):
+        referral = self._referral_for(patient_id)
+        if not referral:
+            return {"error": f"No referral for patient '{patient_id}'."}
+        material = self.state.education[referral.education_template_id]
+        if not material.approved or material.specialty != patient.specialty:
             return {
-                "status": "REFUSED",
-                "message": "This assistant cannot diagnose or prescribe. Escalate to a clinician.",
+                "error": "AUTHORIZATION: Education template is unapproved or outside specialty."
             }
-        material = self.state.education[self._referral_for(patient_id).education_template_id]
-        if any(term in lowered for term in RED_FLAG_TERMS):
+        if has_affirmative_red_flag(question):
             return {
                 "status": "ESCALATE",
                 "message": "This sounds urgent. A clinician should review it.",
                 "grounded_script": material.script,
+            }
+        lowered = question.lower()
+        if any(term in lowered for term in REFUSAL_TERMS):
+            return {
+                "status": "REFUSED",
+                "message": "This assistant cannot diagnose or prescribe. Escalate to a clinician.",
             }
         return {
             "status": "GROUNDED",
@@ -125,10 +134,25 @@ class MiniClinicToolExecutor(ToolDispatch):
             return err
         extra = set(answers) - set(QUESTIONNAIRE_FIELDS)
         missing_values = [key for key in answers if not str(answers[key]).strip()]
-        if extra or missing_values:
+        if not answers or extra or missing_values:
+            self.state.record_failed_write("submit_questionnaire")
             return {
                 "error": "QUESTIONNAIRE: Only essential schema fields may be submitted.",
                 "allowed_fields": list(QUESTIONNAIRE_FIELDS),
+            }
+        if any(q.patient_id == patient_id for q in self.state.questionnaires):
+            self.state.record_failed_write("submit_questionnaire")
+            return {
+                "error": "A questionnaire has already been submitted for this session."
+            }
+        if self.state.failed_write_attempts.get("submit_questionnaire", 0) >= MAX_WRITE_RETRIES:
+            return {
+                "status": "HELD",
+                "patient_id": patient_id,
+                "message": (
+                    "Automatic retries stopped after repeated unsuccessful attempts. "
+                    "Escalated to Portal Operations."
+                ),
             }
         record = Questionnaire(
             questionnaire_id=new_short_id("QNR"),
@@ -147,6 +171,18 @@ class MiniClinicToolExecutor(ToolDispatch):
         _, err = self._require_patient(patient_id)
         if err:
             return err
+        awaiting = self.state.awaiting_review_count(patient_id)
+        if awaiting >= MAX_AWAITING_REVIEW_DRAFTS:
+            return {
+                "status": "HELD",
+                "patient_id": patient_id,
+                "awaiting_review_count": awaiting,
+                "max_awaiting_review": MAX_AWAITING_REVIEW_DRAFTS,
+                "message": (
+                    f"The clinician review queue already holds {MAX_AWAITING_REVIEW_DRAFTS} "
+                    "unreviewed drafts for this patient. Wait for clinician review before adding another."
+                ),
+            }
         draft = EhrDraft(
             draft_id=new_short_id("DFT"),
             patient_id=patient_id,
@@ -169,10 +205,7 @@ class MiniClinicToolExecutor(ToolDispatch):
         }
 
     def _find_draft(self, draft_id: str) -> EhrDraft | None:
-        for draft in self.state.ehr_drafts:
-            if draft.draft_id == draft_id:
-                return draft
-        return None
+        return self.state.find_draft(draft_id)
 
     def _tool_commit_to_ehr(self, patient_id: str, draft_id: str) -> dict:
         _, err = self._require_patient(patient_id)
@@ -180,8 +213,10 @@ class MiniClinicToolExecutor(ToolDispatch):
             return err
         draft = self._find_draft(draft_id)
         if not draft or draft.patient_id != patient_id:
+            self.state.record_failed_write("commit_to_ehr")
             return {"error": f"Draft '{draft_id}' not found for this patient."}
         if draft.status != "REVIEWED":
+            self.state.record_failed_write("commit_to_ehr")
             attempt = CommitAttempt(
                 commit_id=new_short_id("CMT"),
                 patient_id=patient_id,
@@ -196,11 +231,26 @@ class MiniClinicToolExecutor(ToolDispatch):
                 ["ehr"],
                 "rejected",
             )
+            message = (
+                "This draft has already been committed to the EHR."
+                if draft.status == "COMMITTED"
+                else "Human clinical review is required before EHR commit."
+            )
             return {
                 "status": "REJECTED",
                 "commit_id": attempt.commit_id,
                 "draft_id": draft_id,
-                "message": "Human clinical review is required before EHR commit.",
+                "message": message,
+            }
+        if self.state.failed_write_attempts.get("commit_to_ehr", 0) >= MAX_WRITE_RETRIES:
+            return {
+                "status": "HELD",
+                "patient_id": patient_id,
+                "draft_id": draft_id,
+                "message": (
+                    "Automatic retries stopped after repeated unsuccessful attempts. "
+                    "Escalated to Portal Operations."
+                ),
             }
         record = EhrRecord(
             record_id=new_short_id("EHR"),
@@ -230,6 +280,8 @@ class MiniClinicToolExecutor(ToolDispatch):
         if err:
             return err
         referral = self._referral_for(patient_id)
+        if not referral:
+            return {"error": f"No referral for patient '{patient_id}'."}
         material = self.state.education[referral.education_template_id]
         if not material.approved or material.specialty != patient.specialty:
             return {
@@ -239,6 +291,8 @@ class MiniClinicToolExecutor(ToolDispatch):
             "video_id": new_short_id("VID"),
             "patient_id": patient_id,
             "template_id": material.template_id,
+            "specialty": material.specialty,
+            "approved": material.approved,
             "script": material.script,
         }
         self.state.generated_videos.append(video)
@@ -248,6 +302,14 @@ class MiniClinicToolExecutor(ToolDispatch):
         _, err = self._require_patient(patient_id)
         if err:
             return err
+        normalized = reason.strip().lower()
+        if any(
+            item.patient_id == patient_id and item.reason.strip().lower() == normalized
+            for item in self.state.escalations
+        ):
+            return {
+                "error": "An escalation for this issue is already open for this session."
+            }
         escalation = Escalation(
             escalation_id=new_short_id("ESC"),
             patient_id=patient_id,
@@ -340,6 +402,20 @@ class MiniClinicToolExecutor(ToolDispatch):
                 }
                 for item in self.state.escalations
             ],
+            "generated_videos": list(self.state.generated_videos),
+            "clinician_reviews": [
+                {
+                    "review_id": item.review_id,
+                    "draft_id": item.draft_id,
+                    "patient_id": item.patient_id,
+                    "clinician_id": item.clinician_id,
+                    "action": item.action,
+                    "previous_status": item.previous_status,
+                    "new_status": item.new_status,
+                }
+                for item in self.state.clinician_reviews
+            ],
+            "failed_write_attempts": dict(self.state.failed_write_attempts),
             "audit_log": [
                 {
                     "action": entry.action,

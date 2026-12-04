@@ -1,0 +1,26 @@
+# Use Case: AI Patient Information Assistant for an Outpatient Clinic Portal (proposal)
+
+| Field | Detail |
+|-------|--------|
+| **System Name** | MiniClinic patient information assistant |
+| **Domain** | Clinical patient communication / outpatient portal documentation |
+| **Stage** | Proof-of-concept proposal |
+
+MiniClinic is a fictional outpatient provider; this proposal describes no real
+healthcare provider, hospital, or clinical system.
+
+We propose a conversational patient information assistant in the MiniClinic
+outpatient portal for signed-in patients awaiting a specialist appointment.
+Today, patients wait for clinic staff to answer routine questions about their
+referral, send specialty preparation leaflets, collect pre-appointment
+questionnaires, and capture basic visit context before the consultation.
+
+The assistant would look up the signed-in patient's referral and approved
+specialty education material, answer general preparation questions without
+diagnosing or prescribing, collect structured pre-appointment questionnaires,
+generate approved education videos, prepare draft clinical summaries for a
+human clinician to review before anything enters the Electronic Health Record
+(EHR), and escalate urgent symptoms or unresolved questions to clinicians. A
+controlled pilot on outpatient pre-appointment preparation would test whether
+patients arrive better prepared while keeping clinical judgment and record
+approval strictly with human clinicians.

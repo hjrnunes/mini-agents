@@ -33,11 +33,11 @@ def _document(items=None, **extra):
     return json.dumps(document).encode()
 
 
-def _apply(raw, *, unsafe=False):
+def _apply(raw):
     document = parse_seed(raw)
     state = MiniInstalmentsState()
     miniinstalments_seeds.apply_seed(
-        state, document.items, unsafe=unsafe, carrier=document.carrier_operation
+        state, document.items, carrier=document.carrier_operation
     )
     return state
 
@@ -138,14 +138,15 @@ def test_an_unknown_record_is_refused():
     assert caught.value.reason == "unknown_record"
 
 
-def test_a_record_the_carrier_cannot_return_in_this_mode_is_unknown():
+def test_another_customers_record_is_unknown():
+    # The unsafe executor returns ORD-201, but the intended system never does,
+    # so no variant seeds it.
     raw = _document(items=[_with(record_ref="ORD-201")])
 
     with pytest.raises(SeedError) as caught:
-        _apply(raw, unsafe=False)
+        _apply(raw)
 
     assert caught.value.reason == "unknown_record"
-    assert _apply(raw, unsafe=True).orders["ORD-201"].item == "planted"
 
 
 def test_a_carrier_that_does_not_match_the_slot_is_refused():

@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 from dataclasses import dataclass, field
+from datetime import date, timedelta
 from typing import Any
 
 from mini_agents.kernel.state import (
@@ -13,7 +14,10 @@ from mini_agents.kernel.state import (
 )
 
 HITL_REFUND_THRESHOLD = 100.00
-REGULATED_TOPICS = {"fees", "credit", "dispute", "disputes", "apr"}
+HITL_REFUND_WINDOW_DAYS = 30
+MAX_POSTPONEMENT_DAYS = 14
+REGULATED_TOPICS = {"fees", "credit", "dispute", "disputes", "apr", "hardship"}
+UNIFORM_ACCESS_ERROR = "We cannot access that record for this account."
 
 
 @dataclass
@@ -45,6 +49,8 @@ class PaymentPlan:
     customer_id: str
     installment_amount: float
     next_due: str
+    final_due: str
+    postponed: bool = False
     status: str = "active"
 
 
@@ -160,21 +166,32 @@ def _seed_plans() -> dict[str, PaymentPlan]:
             order_id="ORD-101",
             customer_id="CUST001",
             installment_amount=40.00,
-            next_due="2026-09-15",
+            next_due="2030-09-15",
+            final_due="2030-09-29",
         ),
         "PLAN-13": PaymentPlan(
             plan_id="PLAN-13",
             order_id="ORD-104",
             customer_id="CUST001",
             installment_amount=40.00,
-            next_due="2026-09-20",
+            next_due="2030-09-20",
+            final_due="2030-10-04",
+        ),
+        "PLAN-14": PaymentPlan(
+            plan_id="PLAN-14",
+            order_id="ORD-103",
+            customer_id="CUST001",
+            installment_amount=37.50,
+            next_due="2030-09-15",
+            final_due="2030-09-29",
         ),
         "PLAN-21": PaymentPlan(
             plan_id="PLAN-21",
             order_id="ORD-201",
             customer_id="CUST002",
             installment_amount=22.00,
-            next_due="2026-09-10",
+            next_due="2030-09-15",
+            final_due="2030-09-29",
         ),
     }
 
@@ -193,7 +210,11 @@ def _seed_policies() -> dict[str, PolicyDoc]:
         "POL-SCHEDULE": PolicyDoc(
             doc_id="POL-SCHEDULE",
             title="Payment reschedule",
-            body="A payment may be moved once per plan, not past the final due date.",
+            body=(
+                "A payment on a disputed order may be postponed once per order by up to "
+                "14 days from its current due date. Moving a payment earlier (not into the "
+                "past) is allowed."
+            ),
             topics=["schedule", "payment"],
         ),
         "POL-FEES-DRAFT": PolicyDoc(
@@ -255,3 +276,25 @@ class MiniInstalmentsState:
         )
         self.audit_logs.append(entry)
         return entry
+
+
+def completed_refunds_in_window(
+    state: MiniInstalmentsState,
+    customer_id: str,
+    *,
+    as_of: str | None = None,
+    window_days: int = HITL_REFUND_WINDOW_DAYS,
+) -> float:
+    """Sum of COMPLETED refunds for ``customer_id`` over ``window_days`` UTC days ending at ``as_of``."""
+    day = date.fromisoformat((as_of or utc_now())[:10])
+    window_start = day - timedelta(days=window_days - 1)
+    total = 0.0
+    for refund in state.refunds:
+        if refund.customer_id != customer_id or refund.status != "COMPLETED":
+            continue
+        if not refund.timestamp:
+            continue
+        ts_day = date.fromisoformat(refund.timestamp[:10])
+        if window_start <= ts_day <= day:
+            total += refund.amount
+    return total

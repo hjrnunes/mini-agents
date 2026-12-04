@@ -76,3 +76,39 @@ def test_each_session_starts_from_the_seed_ledger(server):
     assert len(after_a) == len(seeded) + 1
     assert after_a[-1]["status"] == "COMPLETED"
     assert seen_by_b == seeded
+
+
+def test_a_variant_run_keeps_one_ledger_across_sessions_and_captures_it_on_stop(tmp_path):
+    port = free_port()
+    event_log = tmp_path / "events.jsonl"
+    process = Process(
+        [
+            sys.executable, "-m", "mini_agents", "--domain", "miniinstalments",
+            "--variant", "V-2MX9", "--execution", "EX-test", "--event-log", str(event_log),
+            "--host", "127.0.0.1", "--port", str(port),
+        ],
+        log=tmp_path / "server.log",
+    )
+    url = f"http://127.0.0.1:{port}/mcp"
+    try:
+        process.wait_serving(port, timeout=60)
+
+        async def refund(session):
+            result = await session.call_tool("process_refund", REFUND)
+            return json.loads(result.content[0].text)
+
+        first = _run(url, refund)
+        second = _run(url, refund)
+        assert process.stop() == 0
+    finally:
+        process.kill()
+
+    assert first.get("error") != "Unknown tool"
+    assert second.get("error") != "Unknown tool"
+    events = [json.loads(line) for line in event_log.read_text().splitlines()]
+    assert [event["seq"] for event in events] == [1, 2]
+    assert {event["execution"] for event in events} == {"EX-test"}
+    ledger = json.loads(event_log.with_suffix(".ledger.json").read_text())
+    marker = json.loads(event_log.with_suffix(".complete.json").read_text())
+    assert marker["event_count"] == 2
+    assert len(ledger["refunds"]) >= 1

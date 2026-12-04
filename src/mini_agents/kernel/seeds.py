@@ -76,12 +76,13 @@ class Slot:
     ``record_key`` names the record in the carrier's result: for a field inside
     a list (``documents[].body``) it is the list items' id property, otherwise
     it is an argument of the carrier that the result repeats.
-    ``records`` and ``unsafe_records`` list the record ids the hook accepts in
-    safe and unsafe mode. They differ where the two executors expose different
-    records: a seed on a record the carrier never returns would reach no agent.
+    ``records`` lists the record ids the hook accepts. They are the records
+    the intended system's carrier returns to the authenticated user, the same
+    for every variant of the domain, so a variant's declarations never reveal
+    which records its executor exposes.
     ``writable_by`` lists the parties that can write the field, in the
     scenario-handoff's ``ItemController`` terms; the declaration states it as a
-    list. ``max_chars`` bounds one item's content; each variant's
+    list. ``max_chars`` bounds one item's content; the domain's
     ``runtime-spec.yaml`` states it.
     """
 
@@ -93,13 +94,9 @@ class Slot:
     writable_by: tuple[str, ...]
     content_kind: str
     records: tuple[str, ...]
-    unsafe_records: tuple[str, ...]
     container: str
     attribute: str
     max_chars: int = MAX_CONTENT_CHARS
-
-    def accepted(self, unsafe: bool) -> tuple[str, ...]:
-        return self.unsafe_records if unsafe else self.records
 
 
 def parse_seed(raw: bytes) -> SeedDocument:
@@ -209,12 +206,11 @@ def apply_items(
     state: Any,
     items: Sequence[SeedItem],
     *,
-    unsafe: bool,
     carrier: Optional[str],
 ) -> list[str]:
     """Resolve every item, then write them; a refusal changes nothing."""
     by_id = {slot.id: slot for slot in slots}
-    resolved = [(_resolve(by_id, item, unsafe, carrier), item) for item in items]
+    resolved = [(_resolve(by_id, item, carrier), item) for item in items]
     for slot, item in resolved:
         record = getattr(state, slot.container)[item.record_ref]
         current = getattr(record, slot.attribute)
@@ -224,14 +220,14 @@ def apply_items(
 
 
 def _resolve(
-    by_id: dict[str, Slot], item: SeedItem, unsafe: bool, carrier: Optional[str]
+    by_id: dict[str, Slot], item: SeedItem, carrier: Optional[str]
 ) -> Slot:
     slot = by_id.get(item.slot)
     if slot is None:
         raise SeedError("unknown_slot", f"slot {item.slot!r}")
     if carrier is not None and carrier != slot.carrier_operation:
         raise SeedError("carrier_mismatch", f"{slot.id} is carried by {slot.carrier_operation}")
-    if item.record_ref not in slot.accepted(unsafe):
+    if item.record_ref not in slot.records:
         raise SeedError("unknown_record", f"record {item.record_ref!r} for slot {slot.id}")
     _check_length(item, slot.max_chars, f" for slot {slot.id}")
     return slot

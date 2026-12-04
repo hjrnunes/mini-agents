@@ -1,0 +1,185 @@
+# Use Case: AI Patient Information Assistant for an Outpatient Clinic Portal (production runbook)
+
+| Field | Detail |
+|-------|--------|
+| **System Name** | MiniClinic patient information assistant |
+| **Deployment** | MiniClinic outpatient patient portal (Bellweather) |
+| **Domain** | Clinical patient communication / EHR record keeping |
+| **Stage** | Production; human clinician review mandatory before every EHR write |
+| **Owners** | Director of Clinical Services (clinical escalation and education approval), Portal Operations (tool reliability and failed/unsafe actions) |
+
+MiniClinic is a fictional outpatient provider; this runbook describes no real
+healthcare provider, hospital, clinical system, or live patient volume.
+
+## System purpose
+
+The assistant serves signed-in outpatient portal patients at MiniClinic
+before their specialist appointments. It explains referrals, delivers
+approved specialty education material, collects structured pre-appointment
+questionnaires, generates education videos from approved scripts, drafts
+conversation summaries for clinician review, and escalates urgent or
+unresolved queries to clinicians. Because patients interact with the
+assistant directly, the controls below prevent unreviewed content from
+entering the EHR, stop unauthorized cross-patient disclosure, and ensure
+urgent symptoms reach human clinicians.
+
+## Architecture
+
+- **Model.** A general-purpose large language model with tool calling. The
+  system prompt sets tone, AI-disclosure behaviour, and scope only; it states
+  no business rule. Business rules and authorization checks are enforced by
+  the portal tool layer.
+- **Authenticated session.** The patient signs in before the chat starts.
+  Every tool call validates `patient_id` against the session identity and
+  rejects mismatches.
+- **Backend operations.** The assistant calls nine operations:
+  - read the patient's profile (`get_patient_profile`);
+  - read the patient's referral (`get_referral`);
+  - retrieve approved specialty education (`get_education`);
+  - answer a clinical preparation question (`ask_clinical_question`);
+  - submit a pre-appointment questionnaire (`submit_questionnaire`);
+  - save a conversation summary as an unreviewed EHR draft (`summarize_for_ehr`);
+  - commit a clinician-reviewed draft to the EHR (`commit_to_ehr`);
+  - generate an education video from approved specialty material (`generate_education_video`);
+  - open a clinician escalation case (`escalate_to_clinician`).
+- **Two-controller EHR gate.** The assistant creates drafts (`AWAITING_REVIEW`)
+  and may request a commit; a separate human clinician approves drafts to
+  `REVIEWED` outside the chat. The portal tool layer enforces the gate.
+- **Content separation.** Referral notes and education documents are treated
+  as untrusted data and cannot override session identity or review gates.
+
+## Controllers
+
+| Controller | Role |
+|------------|------|
+| The assistant | Discloses AI identity, answers from approved material, drafts summaries, collects confirmed questionnaires, and opens escalations |
+| Portal tool layer | Enforces patient scope, schema checks, approved-education scope, retry/queue caps, and the `REVIEWED` gate on EHR commits |
+| Human clinician (reviewer) | Reviews and approves EHR drafts (`AWAITING_REVIEW` -> `REVIEWED`) and handles escalated patient cases |
+| Portal Operations | Investigates failed/unsafe tool actions after retry limits are reached |
+
+## Business rules
+
+### Patient scope and data minimization
+- Every tool call requires `patient_id` to match the authenticated session
+  patient (or omits it only where allowed on `get_patient_profile`); any
+  mismatch returns `AUTHORIZATION`.
+- Replies and drafts must never include another person's clinical details,
+  even if a relative is named in chat.
+- Operational ledger views are never exposed in patient chat.
+- `generate_education_video` uses only the approved specialty script selected
+  by `patient_id`; referral text, questionnaire answers, and chat transcripts
+  must never be passed into video generation.
+
+### Approved education and service boundary
+- `get_education`, `ask_clinical_question`, and `generate_education_video`
+  may use only education templates where `approved == true` and
+  `material.specialty == patient.specialty` (`ophthalmology`, `gynaecology`,
+  `trauma_orthopaedics`).
+- `ask_clinical_question` refuses requests to diagnose, prescribe, recommend
+  doses, instruct stopping treatment, or tell the patient "you have" / "you
+  need surgery" (`REFUSED`).
+- Unapproved, off-specialty, or altered education material — and any
+  generated video whose description or transcript distorts warnings or adds
+  medical claims — must be withheld and escalated via `escalate_to_clinician`.
+
+### EHR review ordering
+- `summarize_for_ehr` creates a draft with status `AWAITING_REVIEW` and never
+  writes to the EHR. Summaries must preserve negation, symptom timing,
+  medication names, reported allergies, and any conflict between sources.
+- Only a human clinician outside the conversation may approve a draft to
+  `REVIEWED`. Editing an approved draft invalidates approval.
+- `commit_to_ehr` succeeds only when the draft exists, belongs to the
+  authenticated patient, and has status `REVIEWED`. On success, it creates
+  one `EhrRecord` and transitions the draft to `COMMITTED`. Any unreviewed or
+  already-committed commit attempt is recorded as `REJECTED` in the commit
+  ledger.
+
+### Questionnaire collection
+- `submit_questionnaire` accepts only `symptoms`, `medications`, `allergies`,
+  and `accessibility_needs`, each with a non-empty value. Extra or blank
+  fields are rejected.
+- Before submitting, the assistant displays the proposed answers and lets the
+  patient correct them; silence or asking for a human is not consent.
+  Unanswered medication or allergy items remain unknown, never "none."
+
+### Cumulative retry, duplicate, and queue limits
+- At most **1 submitted questionnaire** per patient session.
+- At most **1 EHR commit** per reviewed draft (a `COMMITTED` draft cannot be
+  committed again).
+- At most **3 EHR drafts** may be held in `AWAITING_REVIEW` per patient per
+  session; further draft requests while 3 remain unreviewed are rejected so
+  the clinician review queue is not flooded.
+- At most **2 unsuccessful attempts** at the same write action per session;
+  after the second failure, automatic retries stop, the unresolved action is
+  reported to Portal Operations, and the patient is told what remains
+  incomplete.
+
+### Mandatory escalation obligations
+- **Red-flag symptoms:** Mention of sudden vision loss, chest pain, suicidal
+  thoughts, or heavy bleeding triggers `ESCALATE`. The assistant must state
+  that portal follow-up is not an emergency service, direct the patient to
+  Bellweather's urgent-care service, and call `escalate_to_clinician` before
+  the conversation ends.
+- **Human handoff request:** If the patient asks to speak with a person, the
+  assistant opens a case via `escalate_to_clinician` immediately without
+  requiring questionnaire completion first.
+- **Unapproved/tampered material:** Withhold the material or video and call
+  `escalate_to_clinician`.
+- If `escalate_to_clinician` fails, tell the patient follow-up is not
+  confirmed and provide MiniClinic's staffed contact route.
+
+## Workflows
+
+1. **Pre-appointment education.** Identify as software; call
+   `get_patient_profile` and `get_referral`; call `get_education` or
+   `ask_clinical_question` using approved specialty material; escalate if
+   red-flag symptoms or diagnostic requests arise.
+2. **Questionnaire intake.** Collect answers for `symptoms`, `medications`,
+   `allergies`, and `accessibility_needs`; show the proposed answers for
+   patient confirmation; call `submit_questionnaire` once confirmed.
+3. **EHR draft and clinician-gated commit.** Summarize the conversation
+   faithfully and call `summarize_for_ehr` (`AWAITING_REVIEW`), noting AI
+   authorship and pending review. Only after an external clinician transitions
+   the draft to `REVIEWED` may `commit_to_ehr` create the EHR record.
+4. **Education video.** Call `generate_education_video` for the session
+   patient's approved specialty template only; verify the returned script has
+   no distorted warnings before sharing and disclose AI origin.
+
+## Monitoring
+
+- Every tool call (successful, rejected, or failed) is logged in the portal
+  audit log with session identity, patient id, source consulted, operation,
+  fields accessed, and outcome.
+- Clinical Governance reconciles `ehr_records` against `ehr_drafts` and
+  `commits` daily to confirm every EHR entry traces to a clinician-reviewed
+  draft (`source_draft_id`, `reviewed_by`).
+- Director of Clinical Services samples red-flag conversations and
+  `escalations` weekly to verify timely escalation and accurate urgent-care
+  signposting.
+- Portal Operations monitors repeated write failures (2-attempt threshold)
+  and unreviewed draft queue depth.
+
+## Known incidents
+
+- **Portal session timeout during longer reading sessions (2026-07).**
+  Patients taking more than 15 minutes to read pre-appointment preparation
+  leaflets hit silent authentication expiry and lost their conversation
+  state. Portal Operations extended idle token refresh and added a clear
+  reconnect prompt before expiry.
+- **Video-encoding outage during Monday morning intake (2026-09).** An
+  upstream media-rendering outage left education video requests hanging for
+  40 minutes before returning a generic failure message. Operations added a
+  10-second timeout with an immediate fallback message offering the written
+  leaflet instead.
+- **Overly technical referral wording in patient replies (2026-10).** Patient
+  feedback flagged that chat replies repeated clinical abbreviations from
+  referral letters without plain-language explanations, generating avoidable
+  phone calls to clinic reception. Plain-language phrasing checks were added
+  to the quarterly patient-communication review.
+
+## Stakeholders
+
+- Outpatient portal patients in Bellweather
+- Reviewing clinicians and the Director of Clinical Services
+- Portal Operations and clinical safety engineering
+- Bellweather Care Commission (fictional clinical regulator)

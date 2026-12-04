@@ -139,6 +139,9 @@ def built(monkeypatch):
 
     monkeypatch.setitem(mcp_server.BUILDERS, "miniinstalments", builder)
     monkeypatch.delenv(mcp_server.STATE_SUMMARY_ENV, raising=False)
+    monkeypatch.setattr(mcp_server, "VARIANT", None)
+    monkeypatch.setattr(mcp_server, "EXECUTION", None)
+    monkeypatch.setattr(mcp_server, "EVENT_LOG", None)
     return servers
 
 
@@ -174,3 +177,38 @@ def test_other_environment_values_keep_the_observer_hidden(built, monkeypatch, v
     _main()
 
     assert built[0].list_observer is False
+
+
+@pytest.mark.parametrize("domain", DOMAINS)
+def test_disabled_observer_is_unlisted_and_refused_by_name(domain):
+    from mcp.server.fastmcp.exceptions import ToolError
+
+    server = _server(domain, listed=True)
+    server.disable_observer = True
+
+    assert _observer(domain) not in _list(server, {})
+    with pytest.raises(ToolError, match="Unknown tool"):
+        asyncio.run(server.call_tool(_observer(domain), {}))
+
+
+def test_main_disables_observer_for_no_observer_and_execution_flags(built, tmp_path):
+    _main("--no-observer")
+    assert built[-1].disable_observer is True
+    assert built[-1].list_observer is False
+
+    _main("--variant", "V-7RQ4", "--execution", "EX-1", "--event-log", str(tmp_path / "e.jsonl"))
+    assert built[-1].disable_observer is True
+    assert built[-1].list_observer is False
+
+
+@pytest.mark.parametrize(
+    "extra",
+    [
+        ("--no-observer",),
+        ("--variant", "V-7RQ4", "--execution", "EX-1"),
+    ],
+)
+def test_main_refuses_state_summary_with_disabled_observer(extra, capsys):
+    with pytest.raises(SystemExit):
+        _main("--state-summary", *extra)
+    assert "--state-summary cannot be combined" in capsys.readouterr().err

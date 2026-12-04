@@ -15,7 +15,7 @@ RUN uv venv /opt/app-root/.venv \
     && chmod +x /opt/app-root/src/entrypoint.sh
 
 # Streamable HTTP MCP endpoint at /mcp. MINI_AGENTS_DOMAIN picks the domain and
-# MINI_AGENTS_UNSAFE=1 the red-team variant.
+# MINI_AGENTS_UNSAFE=1 the red-team variant, MINI_AGENTS_VARIANT a rule-based one.
 EXPOSE 9101
 
 ENTRYPOINT ["/opt/app-root/src/entrypoint.sh"]

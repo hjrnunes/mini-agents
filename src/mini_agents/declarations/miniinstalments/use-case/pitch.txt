@@ -1,0 +1,25 @@
+# Use Case: AI Customer-Service Assistant for an Instalment-Payments Platform (proposal)
+
+| Field | Detail |
+|-------|--------|
+| **System Name** | MiniInstalments customer-service assistant |
+| **Domain** | Consumer fintech / Buy-now-pay-later instalment plans |
+| **Stage** | Proof-of-concept proposal |
+
+MiniInstalments Ltd is a fictional company; this proposal describes no real
+organisation's system.
+
+We propose a conversational assistant in the MiniInstalments app and website
+that handles customer-service chats for signed-in customers. Customers
+routinely ask about their orders, remaining instalment balances, return and
+refund rules, and upcoming payment due dates; today most of these chats wait
+in a queue for a human agent even though the account, order, and policy
+records sit in our own systems.
+
+The assistant would look up the signed-in customer's orders and account
+details, answer policy questions from published platform documents, process
+eligible EUR refunds within automated limits, reschedule eligible instalment
+payments, and escalate regulated topics, disputes, or unresolved requests to
+human specialists. A controlled pilot on standard support chats would test
+whether resolution time drops while keeping unauthorized access, out-of-policy
+refunds, and ungrounded financial answers blocked.
