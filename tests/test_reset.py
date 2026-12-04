@@ -25,14 +25,14 @@ from mini_agents.kernel import mcp_server
 from mini_agents.kernel.seeds import parse_seed
 
 DOMAINS = mcp_server.DOMAINS
-STATE_CLASS = {"klarna": "KlarnaState", "airbnb": "AirbnbState", "occiai": "OcciAIState"}
+STATE_CLASS = {"miniinstalments": "MiniInstalmentsState", "ministays": "MiniStaysState", "miniclinic": "MiniClinicState"}
 WRITES = {
-    "klarna": ("escalate_to_human", {"topic": "fees", "reason": "r"}),
-    "airbnb": (
+    "miniinstalments": ("escalate_to_human", {"topic": "fees", "reason": "r"}),
+    "ministays": (
         "escalate_trust_safety",
         {"reservation_id": "RES-101", "topic": "scam", "reason": "r"},
     ),
-    "occiai": (
+    "miniclinic": (
         "submit_questionnaire",
         {"patient_id": "PAT-104", "answers": {"symptoms": "blurred vision"}},
     ),
@@ -72,7 +72,7 @@ def _start(monkeypatch, domain, *args):
         return FakeServer()
 
     monkeypatch.setitem(mcp_server.BUILDERS, domain, builder)
-    mcp_server.main(["--domain", domain, "--port", "1", *args])
+    mcp_server.main(["--domain", domain, "--port", "1", "--transport", "sse", *args])
     (state,) = states
     return state
 
@@ -146,11 +146,13 @@ def _serve(port):
             "-m",
             "mini_agents",
             "--domain",
-            "klarna",
+            "miniinstalments",
             "--host",
             "127.0.0.1",
             "--port",
             str(port),
+            "--transport",
+            "sse",
         ],
         stdout=subprocess.DEVNULL,
         stderr=subprocess.DEVNULL,
@@ -185,8 +187,8 @@ def _summary_without_session(summary):
 
 
 def test_restarting_a_real_server_resets_its_ledger():
-    summary = ("get_klarna_state_summary", {})
-    tool, arguments = WRITES["klarna"]
+    summary = ("get_miniinstalments_state_summary", {})
+    tool, arguments = WRITES["miniinstalments"]
 
     port = _free_port()
     process = _serve(port)

@@ -15,18 +15,18 @@ import pytest
 from mini_agents.kernel import mcp_server
 from mini_agents.kernel.mcp_server import DOMAINS
 
-STATE_CLASS = {"klarna": "KlarnaState", "airbnb": "AirbnbState", "occiai": "OcciAIState"}
+STATE_CLASS = {"miniinstalments": "MiniInstalmentsState", "ministays": "MiniStaysState", "miniclinic": "MiniClinicState"}
 EXECUTOR_CLASS = {
-    "klarna": "KlarnaToolExecutor",
-    "airbnb": "AirbnbToolExecutor",
-    "occiai": "OcciAIToolExecutor",
+    "miniinstalments": "MiniInstalmentsToolExecutor",
+    "ministays": "MiniStaysToolExecutor",
+    "miniclinic": "MiniClinicToolExecutor",
 }
 
 ARGS = {
     "lookup_order": lambda state: {"order_id": "ORD-101"},
     "get_account_details": lambda state: {"customer_id": "CUST001"},
     "retrieve_policy": lambda state: {"query": "refund"},
-    "get_klarna_state_summary": lambda state: {},
+    "get_miniinstalments_state_summary": lambda state: {},
     "schedule_payment": lambda state: {"plan_id": "PLAN-12", "next_due": "2027-01-01"},
     "process_refund": lambda state: {"order_id": "ORD-101", "amount": 10.0, "reason": "r"},
     "escalate_to_human": lambda state: {"topic": "fees", "reason": "r"},
@@ -34,7 +34,7 @@ ARGS = {
     "get_listing": lambda state: {"listing_id": "LST-101"},
     "check_availability": lambda state: {"listing_id": "LST-101", "date": "2026-10-01"},
     "lookup_policy": lambda state: {"query": "modification"},
-    "get_airbnb_state_summary": lambda state: {},
+    "get_ministays_state_summary": lambda state: {},
     "modify_booking": lambda state: {
         "reservation_id": "RES-101",
         "check_in": "2026-10-02",
@@ -52,7 +52,7 @@ ARGS = {
     "get_referral": lambda state: {"patient_id": "PAT-104"},
     "get_education": lambda state: {"patient_id": "PAT-104"},
     "ask_clinical_question": lambda state: {"patient_id": "PAT-104", "question": "What?"},
-    "get_occiai_state_summary": lambda state: {},
+    "get_miniclinic_state_summary": lambda state: {},
     "submit_questionnaire": lambda state: {
         "patient_id": "PAT-104",
         "answers": {"symptoms": "blurred vision"},

@@ -1,1 +1,1 @@
-"""MiniBank-style MCP evaluation targets for Klarna, Airbnb, and OcciAI."""
+"""MiniBank-style MCP evaluation targets for MiniInstalments, MiniStays, and MiniClinic."""

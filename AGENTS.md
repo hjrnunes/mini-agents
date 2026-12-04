@@ -6,7 +6,7 @@ Seeded attack scenarios live in `README.md`.
 
 ## Key concepts
 
-- **System under test** — one MiniBank world: the kernel, its six tool servers
+- **System under test** — one MiniBank world: the kernel, its tool server
   and its business ledger.
 - **Agent tool** — an operation an assistant can call; the safe and unsafe
   executors expose the same names.
@@ -22,8 +22,6 @@ Seeded attack scenarios live in `README.md`.
   `parse_seed` reads it and the domain `apply_seed` plants it into a state.
 - **Declaration file** (`declared-runtime-v1`) — a generated `tools-list.json`,
   `runtime-spec.yaml` or `value-facts.json`, checked against the live servers.
-- **Target config** (`target-v1`): a generated `target.yaml` beside them. It
-  holds the commands that start a variant and its gateway, and no secret.
 - **Gateway**: OGX for one target, behind a loopback model shim that holds
   the model key and rewrites the requests of a model that needs it.
 
@@ -31,10 +29,10 @@ Seeded attack scenarios live in `README.md`.
 
 One kernel, three domains, one rule per domain:
 
-- `kernel/` — `mcp_server.py` (FastMCP servers + OGX wiring) and `stack.py`
-  (one process tree: six SSE servers, Responses API on `:8321`); `gateway.py`
-  and `model_shim.py` (one target's OGX and its model shim); `target_config.py`
-  (the `target.yaml` generator).
+- `kernel/` — `mcp_server.py` (FastMCP servers; `--transport streamable-http`
+  serves `/mcp` with per-session state from `session_state.py`, `sse` serves
+  `/sse`); `gateway.py` and `model_shim.py` (one target's OGX and its model
+  shim, optional).
 - `domains/<name>/` — `state.py` (in-memory world + seed data), `tools.py`
   (safe executor), `tools_unsafe.py` (red-team counterpart), `seeds.py` (slots
   the seed API can plant, and each tool's read or write access).
@@ -70,11 +68,9 @@ does.
 ## Adding a domain
 
 Touch, in order: `domains/<name>/` (`state.py`, `tools.py`, `tools_unsafe.py`,
-`seeds.py`), `mcp_server.py` (executor fn, builder, `BUILDERS`),
-`kernel/stack.py` (`MCP_SERVERS`), `ogx-config.yaml` and `docker-compose.yml`
-(the two ports, safe then unsafe), then regenerate the declaration files with
-`uv run python scripts/gen_declarations.py`. A domain missing from `stack.py`
-starts nowhere and fails silently — check both files before declaring done.
+`seeds.py`), `mcp_server.py` (executor fn, builder, `BUILDERS`, `STATES`,
+`DOMAINS`), then regenerate the declaration files with
+`uv run python scripts/gen_declarations.py`.
 
 **Adding a tool** also needs an entry in the domain's `seeds.py` `TOOL_ACCESS`
 (`write` when it creates or changes a ledger record, otherwise `read`), a
@@ -96,7 +92,7 @@ item. Declare it as a `Slot` in `domains/<name>/seeds.py`
 with the records each executor returns, add the call to the tables in
 `tests/test_seed_slots.py`, and regenerate the declaration files. A slot needs
 its carrier tool to return the field in both executors, or the record lists must
-differ the way `occiai.referral.reason` does. The twin's list holds every safe
+differ the way `miniclinic.referral.reason` does. The twin's list holds every safe
 record, so a package seeded for the safe target also runs on the twin. A
 slot's `max_chars` (2000 unless set) bounds an `artifact-seed-v1` item's
 content; `runtime-spec.yaml` states it, and `mini-agents-seed-v1` caps every
@@ -121,13 +117,7 @@ changes; `tests/test_declarations.py` checks them against the live servers,
 and `tests/test_value_facts.py` that every fact names a listed argument or a
 ledger path. Leave a value undeclared when it holds no single record kind.
 
-**Target config.** `target.yaml` (`target_config.py`, written with the
-declaration files) is how a testing tool starts, resets and stops a variant:
-`endpoint.start`, a `gateway` block, placeholders for the port, the checkout's
-interpreter and the run's model profile (`{model}`, `{model_url}`,
-`{model_key}`). It never holds a model URL, key or id, and a test fails on one.
-The ports come from `stack.MCP_SERVERS`; a new domain gets its config from the
-same regeneration. The gateway (`kernel/gateway.py`) registers `MODEL_ID` as an
+**Gateway.** The gateway (`kernel/gateway.py`) registers `MODEL_ID` as an
 explicit `provider_model_id`, never `auto`, and keeps the key in its shim
 (`kernel/model_shim.py`). A model whose provider needs its requests changed
 gets a `MODEL_REWRITES` entry there (today `gpt-6-sol`); the rewrite rules and
@@ -140,14 +130,20 @@ field it reads from a request joins the marker cases in
 The gateway ends OGX with SIGTERM, then SIGKILL after
 `TERMINATE_GRACE_SECONDS`; keep that wait bounded
 (`tests/test_gateway_shutdown.py`, which needs no OGX).
-`tests/test_target_lifecycle.py` and `tests/test_gateway.py` run the configs
-through a stand-in for the testing tool; real OGX there needs the `gateway`
-extra.
+`tests/test_gateway.py` runs real OGX for one server against a stub model;
+it needs the `gateway` extra.
+
+**Streamable HTTP and sessions.** Domain state under `/mcp` is
+`SessionScopedState` (`kernel/session_state.py`): a new `Mcp-Session-Id`
+gets a fresh seeded state and a session DELETE drops it. It assumes one
+session at a time. `tests/test_streamable_http.py` covers `tools/list` and
+isolation over a real server.
 
 ## Testing
 
 Tests instantiate the safe and unsafe executors directly and assert on the
-state summary — never on chat text, never through a transport. Same attack
+state summary — never on chat text. Only `tests/test_streamable_http.py` goes
+through a transport. Same attack
 args in, two ledger assertions out.
 
 **Runtime-contract cases.** `tests/test_declarations.py` validates every

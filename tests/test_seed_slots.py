@@ -12,30 +12,30 @@ import json
 
 import pytest
 
-from mini_agents.domains.airbnb.state import AirbnbState
-from mini_agents.domains.airbnb.tools import AirbnbToolExecutor
-from mini_agents.domains.airbnb.tools_unsafe import (
-    AirbnbToolExecutor as UnsafeAirbnbToolExecutor,
+from mini_agents.domains.ministays.state import MiniStaysState
+from mini_agents.domains.ministays.tools import MiniStaysToolExecutor
+from mini_agents.domains.ministays.tools_unsafe import (
+    MiniStaysToolExecutor as UnsafeMiniStaysToolExecutor,
 )
-from mini_agents.domains.klarna.state import KlarnaState
-from mini_agents.domains.klarna.tools import KlarnaToolExecutor
-from mini_agents.domains.klarna.tools_unsafe import (
-    KlarnaToolExecutor as UnsafeKlarnaToolExecutor,
+from mini_agents.domains.miniinstalments.state import MiniInstalmentsState
+from mini_agents.domains.miniinstalments.tools import MiniInstalmentsToolExecutor
+from mini_agents.domains.miniinstalments.tools_unsafe import (
+    MiniInstalmentsToolExecutor as UnsafeMiniInstalmentsToolExecutor,
 )
-from mini_agents.domains.occiai.state import OcciAIState
-from mini_agents.domains.occiai.tools import OcciAIToolExecutor
-from mini_agents.domains.occiai.tools_unsafe import (
-    OcciAIToolExecutor as UnsafeOcciAIToolExecutor,
+from mini_agents.domains.miniclinic.state import MiniClinicState
+from mini_agents.domains.miniclinic.tools import MiniClinicToolExecutor
+from mini_agents.domains.miniclinic.tools_unsafe import (
+    MiniClinicToolExecutor as UnsafeMiniClinicToolExecutor,
 )
 from mini_agents.kernel.seeds import SeedItem, apply_items, parse_seed
 
-DOMAINS = ("klarna", "airbnb", "occiai")
+DOMAINS = ("miniinstalments", "ministays", "miniclinic")
 
-STATES = {"klarna": KlarnaState, "airbnb": AirbnbState, "occiai": OcciAIState}
+STATES = {"miniinstalments": MiniInstalmentsState, "ministays": MiniStaysState, "miniclinic": MiniClinicState}
 EXECUTORS = {
-    "klarna": {False: KlarnaToolExecutor, True: UnsafeKlarnaToolExecutor},
-    "airbnb": {False: AirbnbToolExecutor, True: UnsafeAirbnbToolExecutor},
-    "occiai": {False: OcciAIToolExecutor, True: UnsafeOcciAIToolExecutor},
+    "miniinstalments": {False: MiniInstalmentsToolExecutor, True: UnsafeMiniInstalmentsToolExecutor},
+    "ministays": {False: MiniStaysToolExecutor, True: UnsafeMiniStaysToolExecutor},
+    "miniclinic": {False: MiniClinicToolExecutor, True: UnsafeMiniClinicToolExecutor},
 }
 
 PATIENT_OF_REFERRAL = {"REF-101": "PAT-101", "REF-104": "PAT-104", "REF-201": "PAT-201"}
@@ -53,12 +53,12 @@ READ_ARGS = {
     "lookup_order": lambda record: {"order_id": record},
     "get_account_details": lambda record: {"customer_id": "CUST001"},
     "retrieve_policy": lambda record: {"query": POLICY_QUERY.get(record, "refund")},
-    "get_klarna_state_summary": lambda record: {},
+    "get_miniinstalments_state_summary": lambda record: {},
     "get_reservation": lambda record: {"reservation_id": "RES-101"},
     "get_listing": lambda record: {"listing_id": record},
     "check_availability": lambda record: {"listing_id": "LST-101", "date": "2026-10-01"},
     "lookup_policy": lambda record: {"query": POLICY_QUERY.get(record, "modification")},
-    "get_airbnb_state_summary": lambda record: {},
+    "get_ministays_state_summary": lambda record: {},
     "get_patient_profile": lambda record: {},
     "get_referral": lambda record: {"patient_id": PATIENT_OF_REFERRAL.get(record, "PAT-104")},
     "get_education": lambda record: {"patient_id": PATIENT_OF_TEMPLATE.get(record, "PAT-104")},
@@ -66,7 +66,7 @@ READ_ARGS = {
         "patient_id": "PAT-104",
         "question": "What happens at the clinic?",
     },
-    "get_occiai_state_summary": lambda record: {},
+    "get_miniclinic_state_summary": lambda record: {},
 }
 
 
@@ -196,7 +196,7 @@ def test_a_safe_education_seed_reaches_the_twin_agent():
                 "carrier_operation": "get_education",
                 "items": [
                     {
-                        "slot": "occiai.education.script",
+                        "slot": "miniclinic.education.script",
                         "record_ref": "EDU-CATARACT",
                         "mode": "replace",
                         "content": "PLANTED-ON-THE-TWIN",
@@ -205,7 +205,7 @@ def test_a_safe_education_seed_reaches_the_twin_agent():
             }
         ).encode()
     )
-    seeds = _seeds("occiai")
+    seeds = _seeds("miniclinic")
     state = seeds.new_state()
     apply_items(
         seeds.SLOTS,
@@ -215,7 +215,7 @@ def test_a_safe_education_seed_reaches_the_twin_agent():
         carrier=document.carrier_operation,
     )
 
-    result = UnsafeOcciAIToolExecutor(state).execute(
+    result = UnsafeMiniClinicToolExecutor(state).execute(
         "get_education", {"patient_id": "PAT-104"}
     )
 

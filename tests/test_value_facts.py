@@ -41,13 +41,13 @@ UNDECLARED_STATE = {"authenticated_actor_id"}
 
 # The arguments whose input schema states a format, each with that format.
 SCHEMA_FORMATS = {
-    "airbnb": {
+    "ministays": {
         ("check_availability", "date"): "date",
         ("modify_booking", "check_in"): "date",
         ("modify_booking", "check_out"): "date",
     },
-    "klarna": {("schedule_payment", "next_due"): "date"},
-    "occiai": {},
+    "miniinstalments": {("schedule_payment", "next_due"): "date"},
+    "miniclinic": {},
 }
 
 
@@ -186,7 +186,7 @@ def test_the_undeclared_values_exist():
         for tool in _shipped_tools(domain, variant)["tools"]
         for name in tool["inputSchema"]["properties"]
     }
-    ledger = _seeds("airbnb").new_state().to_environment()
+    ledger = _seeds("ministays").new_state().to_environment()
 
     assert UNDECLARED_ARGUMENTS <= arguments
     assert UNDECLARED_STATE <= set(ledger)
@@ -211,8 +211,8 @@ def _generator():
 
 def test_the_generator_check_fails_on_a_stale_value_facts_file(tmp_path, monkeypatch):
     generator = _generator()
-    path = tmp_path / "klarna" / "safe" / declarations.VALUE_FACTS_FILE
-    text = declarations.render_value_facts("klarna")
+    path = tmp_path / "miniinstalments" / "safe" / declarations.VALUE_FACTS_FILE
+    text = declarations.render_value_facts("miniinstalments")
     monkeypatch.setattr(generator, "rendered", lambda: {path: text})
     path.parent.mkdir(parents=True)
     stale = json.loads(text)
