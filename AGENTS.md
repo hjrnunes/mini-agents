@@ -183,7 +183,7 @@ args in, two ledger assertions out.
 declared seed slot against the artifact generator's runtime contract. Set
 `ARTIFACT_GENERATOR_RUNTIME_CONTRACT` to the artifact generator's
 `runtime-contract` folder, the one that holds `artifact-runtime-contract-v1/`
-(in its checkout: `packages/asago-package/src/asago_package/contracts/runtime-contract`).
+(in its checkout: `contracts/runtime-contract`).
 The three `test_each_runtime_spec_slot_validates_against_runtime_contract` cases
 skip only when the variable is unset or empty. They fail when it names a folder
 without `artifact-runtime-contract-v1/schema.json` and
