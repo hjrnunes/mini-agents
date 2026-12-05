@@ -8,8 +8,8 @@ import sys
 from pathlib import Path
 
 from asago_artifact_generator.target_inputs import load_target_inputs
-from asago_package.declared_runtime_contract import RuntimeContractViolation, _refuse_violation
-from asago_package.runtime_contract_spec import read_runtime_contract
+from asago_artifact_generator.declared_runtime_contract import RuntimeContractViolation, _refuse_violation
+from asago_artifact_generator.runtime_contract_spec import read_runtime_contract
 
 CASES = Path(__file__).resolve().parent.parent / "cases"
 
