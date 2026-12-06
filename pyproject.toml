@@ -38,6 +38,9 @@ build-backend = "hatchling.build"
 [tool.hatch.build.targets.wheel]
 packages = ["src/mini_agents"]
 
+[tool.hatch.build.targets.wheel.force-include]
+"cases" = "mini_agents/cases"
+
 [tool.pytest.ini_options]
 testpaths = ["tests"]
 
