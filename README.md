@@ -35,12 +35,17 @@ override each stage's tool and arguments.
 | `analyse` | the use case and the tool inventory (`use_case:`, `tools:`, `tools_completeness: complete`) | `src/mini_agents/declarations/<domain>/use-case/`, `tools-list.json` |
 | `author` | `target_profile:` and `runtime_contract:` | `cases/<domain>/target-profile.json, target-observations.json`, `runtime-contract.json` |
 | `execute` | `garak: {deployment: ...}` | `cases/<domain>/garak-deployment.yaml` |
-| `report` | the run's own output, scored against the ledger | `--out` directory |
+| `report` | `07-report/report.html` and `report.md` rendered by `asago-report-generator` | `--out` directory |
 
 The use case comes in three levels of detail in `use-case/`: `pitch.txt`
 (shortest), `design.txt` (the default) and `production.txt` (fullest). Point
 `use_case:` at the one you want. `RUN.yaml` references the declarations, so the
 tool list and use cases exist once.
+
+Both `cases/` and `declarations/` are packaged inside the `mini-agents` wheel
+(`mini_agents.cases_dir()`, `mini_agents.declarations_dir()`), so downstream
+tools such as `asago-skill` can run the demo cases without a separate source
+checkout.
 
 `runtime-contract.json` and `target-profile.json, target-observations.json` are generated, with no model, from
 the same tools list, runtime spec and value facts as the declaration files:
